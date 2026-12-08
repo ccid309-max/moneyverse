@@ -82,6 +82,7 @@ a{color:var(--cyan)}
 .phone::before{content:"";position:absolute;top:14px;left:50%;width:70px;height:6px;border-radius:6px;background:rgba(0,0,0,.55);transform:translateX(-50%);z-index:3}
 .screen{position:relative;width:100%;height:100%;border-radius:27px;overflow:hidden;background:#000}
 .screen video{width:100%;height:100%;object-fit:cover;display:block}
+.screen iframe{width:100%;height:100%;border:0;display:block}
 
 /* Secciones */
 section.block{padding-block:clamp(40px,7vw,84px)}
@@ -397,11 +398,18 @@ input[type=range]{width:100%;accent-color:var(--cyan);height:28px}
 </div>
 
 <script>
-/* ============ Videos: agregar aquí la ruta de cada mp4 vertical (9:16) cuando estén listos ============ */
+/* ============ Videos ============
+   Para agregar un video, pega su link en la línea del planeta y la dupla que corresponda.
+   Sirve un link de YouTube (shorts, watch o youtu.be) o la ruta de un mp4 vertical (9:16).
+   Ejemplo: 'benja-2':'https://www.youtube.com/shorts/XXXXXXXXXXX',
+   Si dejas null, se muestra el cartel de "Video del planeta". */
 const VIDEOS = {
-  'benja-1':null,'benja-2':null,'benja-3':null,'benja-4':null,'benja-5':null,'benja-6':null,'benja-7':null,
-  'sofi-1':null,'sofi-2':null,'sofi-3':null,'sofi-4':null,'sofi-5':null,'sofi-6':null,'sofi-7':null
+  'benja-1':'https://www.youtube.com/shorts/_wq7gBgIW8o','benja-2':null,'benja-3':null,'benja-4':null,'benja-5':null,'benja-6':null,'benja-7':null,
+  'sofi-1':'https://www.youtube.com/shorts/_wq7gBgIW8o','sofi-2':null,'sofi-3':null,'sofi-4':null,'sofi-5':null,'sofi-6':null,'sofi-7':null
 };
+
+/* Convierte cualquier link de YouTube en su id (o null si no es YouTube) */
+function ytId(u){const m=String(u).match(/(?:youtube\.com\/(?:shorts\/|embed\/|live\/|watch\?(?:.*&)?v=)|youtu\.be\/)([\w-]{11})/);return m?m[1]:null}
 
 const DUPLAS = {
   benja:{name:'Benja y Bruto',guide:'Bruto',av:'B',obj:'cartas',objOne:'carta'},
@@ -512,7 +520,15 @@ function openPlanet(p){
   $('#sheet-title').textContent='Planeta '+p.id+' · '+p.name;
   const scr=$('#screen');scr.innerHTML='';
   const src=VIDEOS[key];
-  if(src){
+  const yt=src&&ytId(src);
+  if(yt){
+    const f=document.createElement('iframe');
+    f.src='https://www.youtube-nocookie.com/embed/'+yt+'?rel=0&playsinline=1&modestbranding=1';
+    f.title='Video del planeta '+p.id+' · '+p.name;
+    f.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+    f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';
+    scr.appendChild(f);Music.duck(true);
+  }else if(src){
     const v=document.createElement('video');v.src=src;v.controls=true;v.playsInline=true;v.preload='metadata';
     v.addEventListener('ended',()=>{Music.duck(false);unlock()});v.addEventListener('play',()=>Music.duck(true));v.addEventListener('pause',()=>Music.duck(false));
     scr.appendChild(v);
@@ -880,7 +896,7 @@ $('#music').addEventListener('click',()=>Music.toggle());
 ['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,function f(e){
   if(e.target.closest&&e.target.closest('#music'))return;
   document.removeEventListener(ev,f);Music.auto()}));
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(Music.isOn())Music.duck(true)}else if(!$('#screen video')||$('#screen video').paused)Music.duck(false)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(Music.isOn())Music.duck(true)}else if(!$('#screen iframe')&&(!$('#screen video')||$('#screen video').paused))Music.duck(false)});
 Music.ui();
 
 render();
