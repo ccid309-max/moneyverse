@@ -50,6 +50,11 @@ a{color:var(--cyan)}
 .hud .brand{font-family:var(--font-display);font-size:1.2rem;letter-spacing:.02em;margin-right:auto;display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--pearl)}
 .chip{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:rgba(22,28,107,.6);color:var(--pearl);font:700 .85rem var(--font-body);cursor:pointer;text-decoration:none;white-space:nowrap}
 .chip:hover{border-color:var(--cyan)}
+.tabs{max-width:1080px;margin:10px auto 0;display:flex;gap:6px}
+.tabs a{flex:1;text-align:center;padding:9px 12px;border-radius:12px;border:1px solid var(--line);color:var(--mute);font:700 .9rem var(--font-body);text-decoration:none}
+.tabs a:hover{color:var(--pearl);border-color:var(--cyan)}
+.tabs a[aria-current=page]{background:var(--cyan);border-color:var(--cyan);color:#071033}
+body.v-profes #app,body:not(.v-profes) #profes-view,body.v-profes .hud .kid-only,body.v-profes .hero-bg{display:none}
 .coin{width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe08a,var(--gold) 55%,#c97a00);display:inline-grid;place-items:center;color:#7a4a00;font:800 .68rem var(--font-body);box-shadow:0 0 10px rgba(255,183,3,.5)}
 .coin::before{content:"$"}
 .rank{display:none}
@@ -274,14 +279,18 @@ input[type=range]{width:100%;accent-color:var(--cyan);height:28px}
 <header class="hud">
   <div class="hud-in">
     <a class="brand" href="#inicio" aria-label="Moneyverse, inicio"><img src="logo-round.webp" alt="" width="38" height="38"><span>Moneyverse</span></a>
-    <span class="chip rank" id="hud-rank" title="Tu rango sube al dominar planetas">Novato/a de órbita</span>
+    <span class="chip rank kid-only" id="hud-rank" title="Tu rango sube al dominar planetas">Novato/a de órbita</span>
     <button class="chip" id="music" type="button" aria-pressed="false" aria-label="Música"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/><line class="slash" x1="3" y1="3" x2="21" y2="21"/></svg><span id="music-l">Música</span></button>
-    <button class="chip" id="hud-dupla" type="button" aria-label="Cambiar de dupla">Elige dupla</button>
-    <span class="chip" aria-label="Tus monedas"><span class="coin"></span><b id="hud-coins">0</b></span>
+    <button class="chip kid-only" id="hud-dupla" type="button" aria-label="Cambiar de dupla">Elige dupla</button>
+    <span class="chip kid-only" aria-label="Tus monedas"><span class="coin"></span><b id="hud-coins">0</b></span>
   </div>
+  <nav class="tabs" aria-label="Secciones">
+    <a href="#inicio" data-v="kids">Para chicos y chicas</a>
+    <a href="#profes" data-v="profes">Profes y apoderados</a>
+  </nav>
 </header>
 
-<main class="wrap">
+<main class="wrap" id="app">
   <section class="hero" id="inicio">
     <div class="hero-copy">
       <p class="sr">Moneyverse</p>
@@ -355,8 +364,10 @@ input[type=range]{width:100%;accent-color:var(--cyan);height:28px}
       <p id="pass-final" class="muted" hidden></p>
     </div>
   </section>
+</main>
 
-  <section class="block" id="profes">
+<main class="wrap" id="profes-view">
+  <section class="block" id="profes-sec">
     <div class="sec-head">
       <span class="eyebrow">Profes y apoderados</span>
       <h2>Tú abres la conversación</h2>
@@ -404,8 +415,22 @@ input[type=range]{width:100%;accent-color:var(--cyan);height:28px}
    Ejemplo: 'benja-2':'https://www.youtube.com/shorts/XXXXXXXXXXX',
    Si dejas null, se muestra el cartel de "Video del planeta". */
 const VIDEOS = {
-  'benja-1':'https://www.youtube.com/shorts/_wq7gBgIW8o','benja-2':null,'benja-3':null,'benja-4':null,'benja-5':null,'benja-6':null,'benja-7':null,
-  'sofi-1':'https://www.youtube.com/shorts/_wq7gBgIW8o','sofi-2':null,'sofi-3':null,'sofi-4':null,'sofi-5':null,'sofi-6':null,'sofi-7':null
+  /* Benja y Bruto */
+  'benja-1':'https://www.youtube.com/shorts/_wq7gBgIW8o',     /* 1. Plata de verdad */
+  'benja-2':'https://www.youtube.com/shorts/bS3jrzaG9hM',     /* 2. Inflación */
+  'benja-3':'https://www.youtube.com/shorts/bS3jrzaG9hM',     /* 3. De dónde sale la plata */
+  'benja-4':'https://www.youtube.com/shorts/rsYm47Tp8jE',     /* 4. Con qué pagar */
+  'benja-5':'https://www.youtube.com/shorts/H48q4oR3frU',     /* 5. Alerta digital */
+  'benja-6':'https://www.youtube.com/shorts/fZKk0OdRblo',     /* 6. Interés y ahorro */
+  'benja-7':'https://www.youtube.com/shorts/K34GU1z_vzc',     /* 7. Riesgo */
+  /* Sofi y Marta */
+  'sofi-1':'https://www.youtube.com/shorts/_wq7gBgIW8o',      /* 1. Plata de verdad */
+  'sofi-2':'https://www.youtube.com/shorts/bS3jrzaG9hM',      /* 2. Inflación */
+  'sofi-3':'https://www.youtube.com/shorts/bS3jrzaG9hM',      /* 3. De dónde sale la plata */
+  'sofi-4':'https://www.youtube.com/shorts/rsYm47Tp8jE',      /* 4. Con qué pagar */
+  'sofi-5':'https://www.youtube.com/shorts/H48q4oR3frU',      /* 5. Alerta digital */
+  'sofi-6':'https://www.youtube.com/shorts/fZKk0OdRblo',      /* 6. Interés y ahorro */
+  'sofi-7':'https://www.youtube.com/shorts/K34GU1z_vzc',      /* 7. Riesgo */
 };
 
 /* Convierte cualquier link de YouTube en su id (o null si no es YouTube) */
@@ -521,7 +546,14 @@ function openPlanet(p){
   const scr=$('#screen');scr.innerHTML='';
   const src=VIDEOS[key];
   const yt=src&&ytId(src);
-  if(yt){
+  if(yt&&location.protocol==='file:'){
+    /* Abierto como archivo local: YouTube no deja reproducir embebido (error 153). Se ve bien una vez publicado (GitHub Pages, etc.) */
+    const h=p.hook[S.dupla];
+    scr.appendChild(el(`<div class="ph-empty" style="--c1:${p.c1};--c2:${p.c2}">
+      <span class="soon">Video del planeta ${p.id}</span>
+      <div class="bubble"><small>${h[0]}</small>“${h[1]}”</div>
+      <a class="btn" href="https://www.youtube.com/shorts/${yt}" target="_blank" rel="noopener">Ver en YouTube</a></div>`));
+  }else if(yt){
     const f=document.createElement('iframe');
     f.src='https://www.youtube-nocookie.com/embed/'+yt+'?rel=0&playsinline=1&modestbranding=1';
     f.title='Video del planeta '+p.id+' · '+p.name;
@@ -900,6 +932,13 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(Music.i
 Music.ui();
 
 render();
+
+/* ============ Pestañas: chicos / profes y apoderados ============ */
+{const tabs=document.querySelectorAll('.tabs a');let wasP=null;
+ function view(){const p=location.hash==='#profes';document.body.classList.toggle('v-profes',p);
+  tabs.forEach(a=>{if((a.dataset.v==='profes')===p)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  if(p||(wasP!==null&&wasP!==p))scrollTo(0,0);wasP=p}
+ addEventListener('hashchange',view);view()}
 </script>
 
 </body></html>
