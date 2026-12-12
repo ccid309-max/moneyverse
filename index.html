@@ -215,6 +215,9 @@ footer .fine{max-width:46rem}
 .ph-empty .bubble small{display:block;font-weight:800;color:#5a3df0;margin-bottom:3px;letter-spacing:.04em}
 .ph-empty .hint{font-size:.78rem;color:var(--mute)}
 .task h3{font-size:1.9rem;margin-bottom:6px}
+.task .intro{font-size:1.08rem;line-height:1.55;color:var(--pearl);margin:0 0 18px;padding-left:14px;border-left:3px solid var(--cyan)}
+.reward{display:flex;align-items:center;gap:10px;margin:14px 0 6px;padding:12px 16px;border-radius:14px;border:1px solid rgba(255,212,94,.45);background:rgba(255,212,94,.1);color:var(--pearl);font-weight:700}
+.reward::before{content:"";flex:none;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3b0,#ffd45e 45%,#e0a100)}
 .stepper{display:flex;gap:8px;margin-bottom:18px}
 .stepper span{flex:1;padding:8px 10px;border-radius:12px;border:1px solid var(--line);font:800 .75rem var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);text-align:center}
 .stepper span.on{color:#06103a;background:var(--cyan);border-color:var(--cyan)}
@@ -279,7 +282,7 @@ input[type=range]{width:100%;accent-color:var(--cyan);height:28px}
 <header class="hud">
   <div class="hud-in">
     <a class="brand" href="#inicio" aria-label="Moneyverse, inicio"><img src="logo-round.webp" alt="" width="38" height="38"><span>Moneyverse</span></a>
-    <span class="chip rank kid-only" id="hud-rank" title="Tu rango sube al dominar planetas">Novato/a de órbita</span>
+    <button class="chip rank kid-only" id="hud-rank" type="button" title="Junta monedas en cada planeta y al final cámbialas por cartas o photocards">Novato/a de órbita</button>
     <button class="chip" id="music" type="button" aria-pressed="false" aria-label="Música"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/><line class="slash" x1="3" y1="3" x2="21" y2="21"/></svg><span id="music-l">Música</span></button>
     <button class="chip kid-only" id="hud-dupla" type="button" aria-label="Cambiar de dupla">Elige dupla</button>
     <span class="chip kid-only" aria-label="Tus monedas"><span class="coin"></span><b id="hud-coins">0</b></span>
@@ -295,10 +298,10 @@ input[type=range]{width:100%;accent-color:var(--cyan);height:28px}
     <div class="hero-copy">
       <p class="sr">Moneyverse</p>
       <h1>¿Qué haces con <em>tu plata</em>?</h1>
-      <p class="lead">Historias de un minuto, retos y juegos para ordenar tus lucas. Sin sermones y sin fome.</p>
+      <p class="lead">Historias de un minuto, retos y juegos para ordenar tus lucas. Sin sermones y sin ser fome.</p>
       <div class="cta-row">
         <a class="btn" href="#dupla">Despegar</a>
-        <a class="btn ghost" href="#mapa">Ver el mapa</a>
+        <a class="btn ghost" href="#mapa">Ir a jugar</a>
       </div>
     </div>
   </section>
@@ -359,6 +362,7 @@ input[type=range]{width:100%;accent-color:var(--cyan);height:28px}
         <div class="chip"><span class="coin"></span><b id="pass-coins">0</b>&nbsp;monedas</div>
       </div>
       <div class="bar" aria-hidden="true"><i id="pass-bar"></i></div>
+      <p class="reward" id="pass-reward">Guarda tus monedas: al final del viaje las puedes cambiar por cartas o photocards.</p>
       <p class="muted" style="font-size:.92rem">Tu rango sube cuando dominas planetas: Novato/a de órbita (recién partes), Piloto (2 planetas), Comandante (4) y Leyenda de Moneyverse (los 7).</p>
       <div class="stamps" id="stamps"></div>
       <p id="pass-final" class="muted" hidden></p>
@@ -367,6 +371,14 @@ input[type=range]{width:100%;accent-color:var(--cyan);height:28px}
 </main>
 
 <main class="wrap" id="profes-view">
+  <section class="block" id="profes-que-es" style="padding-bottom:0">
+    <div class="sec-head">
+      <span class="eyebrow">Para adultos</span>
+      <h2>Qué es Moneyverse</h2>
+      <p>Moneyverse es una serie de videos cortos y retos para que adolescentes aprendan de plata con historias que les podrían pasar. En siete planetas, dos duplas enfrentan la inflación, el crédito, los fraudes digitales, el ahorro y las apuestas. Busca que piensen antes de gastar y que la plata se converse en la casa y en la sala de clases.</p>
+    </div>
+  </section>
+
   <section class="block" id="profes-sec">
     <div class="sec-head">
       <span class="eyebrow">Profes y apoderados</span>
@@ -442,25 +454,32 @@ const DUPLAS = {
 };
 const RANKS=['Novato/a de órbita','Piloto','Comandante','Leyenda de Moneyverse'];
 const PLANETS=[
- {id:1,name:'Plata de verdad',tag:'¿Qué hace que algo sea plata?',c1:'#ffe08a',c2:'#ff8a3d',glow:'rgba(255,138,61,.55)',
+ {id:1,name:'Plata de verdad',
+  intro:{benja:'Benja quiere inventar su propia moneda, el Benjacoin, y pagar con ella en todas partes. ¿Funcionará? Bruto tiene sus dudas. Mira el video y descubre qué hace que algo sea plata de verdad.',sofi:'Sofi está segura de que sus photocards valen más que la plata y quiere pagar con ellas. ¿Alguien le aceptará el trato? Mira el video y descubre qué hace que algo sea plata de verdad.'},tag:'¿Qué hace que algo sea plata?',c1:'#ffe08a',c2:'#ff8a3d',glow:'rgba(255,138,61,.55)',
   hook:{benja:['Benja','Voy a crear mi plata: el Benjacoin.'],sofi:['Sofi','¿Y si pago con photocards? Valen más que la plata.']},
   talk:'¿Qué cosas aceptaría todo el mundo como plata y cuáles solo tu grupo de amigos?'},
- {id:2,name:'Inflación',tag:'Mismas lucas, menos cosas.',c1:'#ffb3ec',c2:'#8a3ffc',glow:'rgba(224,75,240,.55)',
+ {id:2,name:'Inflación',
+  intro:{benja:'Benja juntó treinta lucas para el sobre épico y, de repente, cuesta el doble. ¿Quién le robó el poder a su plata? Mira el video y descúbrelo con Bruto.',sofi:'Sofi ahorró un año entero para las photocards que quería y ahora no le alcanza. ¿Qué le pasó a su plata? Mira el video y entiéndelo con Marta.'},tag:'Mismas lucas, menos cosas.',c1:'#ffb3ec',c2:'#8a3ffc',glow:'rgba(224,75,240,.55)',
   hook:{benja:['Benja','Treinta lucas ahorradas y ahora el sobre épico vale el doble.'],sofi:['Sofi','Guardé veinte lucas un año entero para comprarlas y ahora no me alcanza.']},
   talk:'¿Qué cosa que compras seguido cuesta más que hace un año? ¿Cuánto más?'},
- {id:3,name:'De dónde sale la plata',tag:'Sueldo, regalos, préstamos: no todo es lo que parece.',c1:'#9ff6ff',c2:'#2d6bff',glow:'rgba(45,226,230,.55)',
+ {id:3,name:'De dónde sale la plata',
+  intro:{benja:'Benja necesita plata para el sobre épico y no sabe de dónde sacarla. Bruto le muestra que hay muchas fuentes, pero no todas son lo que parecen. ¿Cuál elegirías tú?',sofi:'Sofi necesita más plata, y la necesita ya. Marta le muestra de dónde sale de verdad: sueldo, regalos, préstamos. ¿Cuál conviene y cuál sale caro?'},tag:'Sueldo, regalos, préstamos: no todo es lo que parece.',c1:'#9ff6ff',c2:'#2d6bff',glow:'rgba(45,226,230,.55)',
   hook:{benja:['Benja','¿Y de dónde saco plata para el sobre épico? Bruto, ven po’, ayúdame.'],sofi:['Sofi','¡Y de dónde voy a sacar más plata! Mamá, qué hago.']},
   talk:'¿Cuál de las fuentes de plata te parece más segura? ¿Y cuál la más cara?'},
- {id:4,name:'Con qué pagar',tag:'Débito, crédito y tarjeta digital.',c1:'#d0bfff',c2:'#5a3df0',glow:'rgba(138,63,252,.6)',
+ {id:4,name:'Con qué pagar',
+  intro:{benja:'Benja cree que encontró un glitch: la tarjeta de crédito, plata infinita. Bruto no está tan seguro. Mira el video antes de pasar la tarjeta.',sofi:'Sofi descubrió un truco: con tarjeta de crédito, el merch le sale gratis. ¿O no? Marta tiene algo que decir. Mira el video y descubre de quién es la plata en cada caso.'},tag:'Débito, crédito y tarjeta digital.',c1:'#d0bfff',c2:'#5a3df0',glow:'rgba(138,63,252,.6)',
   hook:{benja:['Benja','Descubrí un glitch: la tarjeta de crédito. Plata infinita.'],sofi:['Sofi','Descubrí un truco: con tarjeta de crédito, el merch me sale gratis.']},
   talk:'¿Qué diferencia hay entre pagar con débito y con crédito? ¿De quién es la plata en cada caso?'},
- {id:5,name:'Alerta digital',tag:'Tu celular también es tu billetera. Cuídala.',c1:'#9bffd9',c2:'#12a6b8',glow:'rgba(59,233,160,.5)',
+ {id:5,name:'Alerta digital',
+  intro:{benja:'¡Benja perdió su billetera! Y cuando el celular también es billetera, el susto puede ser mucho peor. Mira el video y aprende a cuidar lo tuyo.',sofi:'¡Cholito se comió la tarjeta de Sofi! Eso tiene arreglo, pero hay peligros digitales mucho más tramposos. Mira el video y aprende a protegerte.'},tag:'Tu celular también es tu billetera. Cuídala.',c1:'#9bffd9',c2:'#12a6b8',glow:'rgba(59,233,160,.5)',
   hook:{benja:['Benja','¡Aaaah! ¿Dónde la dejé? ¡Mi billetera!'],sofi:['Sofi','¡Mamá! ¡Cholito se comió mi tarjeta!']},
   talk:'Si alguien que no conoces te pide tus claves por mensaje, ¿qué haces y a quién le cuentas?'},
- {id:6,name:'Interés y ahorro',tag:'La plata puede trabajar a tu favor o en tu contra.',c1:'#ffd45e',c2:'#e0446b',glow:'rgba(255,183,3,.5)',
+ {id:6,name:'Interés y ahorro',
+  intro:{benja:'Benja tiene treinta lucas y en su cabeza ya las gastó tres veces: juego, skin y papas fritas. ¿Y si su plata pudiera crecer? Mira el video y descubre cómo.',sofi:'¿$40.000 al contado o $48.000 en cuotas? Sofi tiene que decidir. Mira el video y descubre cómo el interés puede jugar a tu favor o en tu contra.'},tag:'La plata puede trabajar a tu favor o en tu contra.',c1:'#ffd45e',c2:'#e0446b',glow:'rgba(255,183,3,.5)',
   hook:{benja:['Benja','¡Treinta lucas! Me voy a comprar un juego, una skin y unas papas fritas.'],sofi:['Sofi','Pagar al contado $40.000 o financiar por $48.000. ¿Cuál conviene?']},
   talk:'Si te ofrecen comprar en cuotas, ¿cómo averiguas cuánto vas a pagar en total?'},
- {id:7,name:'Riesgo',tag:'Apostar suena fácil. Mira cómo termina.',c1:'#ff9aa8',c2:'#7a1fa2',glow:'rgba(255,107,139,.5)',
+ {id:7,name:'Riesgo',
+  intro:{benja:'Benja está seguro: si apuesta diez lucas, puede ganar cincuenta. Suena fácil, ¿no? Mira cómo termina esta jugada antes de apostar nada.',sofi:'Sofi quiere ir al concierto y una apuesta parece el atajo perfecto. ¿Lo será? Mira el video y descubre por qué la casa casi siempre gana.'},tag:'Apostar suena fácil. Mira cómo termina.',c1:'#ff9aa8',c2:'#7a1fa2',glow:'rgba(255,107,139,.5)',
   hook:{benja:['Benja','Si apuesto diez lucas por él, puedo ganar cincuenta.'],sofi:['Sofi','Si apuesto diez lucas y gano, puedo comprar las entradas para el concierto.']},
   talk:'¿Por qué una plataforma de apuestas siempre tiene ventaja? ¿En qué se diferencia de invertir?'}
 ];
@@ -482,6 +501,9 @@ const el=(h)=>{const t=document.createElement('template');t.innerHTML=h.trim();r
 function render(){
   $('#hud-coins').textContent=coins();
   $('#hud-rank').textContent=RANKS[rankOf(nDone())];
+  {const o=S.dupla?DUPLAS[S.dupla].obj:'cartas o photocards';
+   $('#pass-reward').textContent='Guarda tus monedas: al final del viaje las puedes cambiar por tus '+o+'.';
+   $('#hud-rank').title='Junta monedas en cada planeta y al final cámbialas por tus '+o+'.'}
   $('#hud-dupla').textContent=S.dupla?DUPLAS[S.dupla].name:'Elige dupla';
   document.querySelectorAll('.duo-card').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.dupla===S.dupla)));
   const route=$('#route');route.innerHTML='';
@@ -532,6 +554,9 @@ document.querySelectorAll('.duo-card').forEach(b=>b.addEventListener('click',()=
   setTimeout(()=>$('#mapa').scrollIntoView({behavior:'smooth'}),350);
 }));
 $('#hud-dupla').addEventListener('click',()=>$('#dupla').scrollIntoView({behavior:'smooth'}));
+$('#hud-rank').addEventListener('click',()=>{const o=S.dupla?DUPLAS[S.dupla].obj:'cartas o photocards';
+  toast('Junta monedas en cada planeta: al final del viaje las cambias por tus '+o+'.');
+  if(document.body.classList.contains('v-profes'))return;$('#pasaporte').scrollIntoView({behavior:'smooth'})});
 $('#review').addEventListener('click',()=>{S.review=!S.review;save();render();toast(S.review?'Modo revisión activado.':'Modo revisión desactivado.')});
 $('#reset').addEventListener('click',()=>{S={dupla:null,done:{},review:false};save();render();toast('Progreso borrado.')});
 $('#talk').innerHTML=PLANETS.map(p=>`<details class="q"><summary>Planeta ${p.id} · ${p.name}</summary><p>${p.talk}</p></details>`).join('');
@@ -573,7 +598,8 @@ function openPlanet(p){
   }
   const t=$('#task');
   t.innerHTML=`<div class="stepper"><span class="on" id="st1">1 · Mira</span><span id="st2">2 · Reto</span><span id="st3">3 · Premio</span></div>
-    <h3>${p.name}</h3><p class="muted" style="margin-bottom:18px">${p.tag}</p>
+    <h3>${p.name}</h3><p class="muted" style="margin-bottom:14px">${p.tag}</p>
+    <p class="intro">${p.intro[S.dupla]}</p>
     <div class="card" id="watch"><p><b>Mira el video de ${d.name}</b> y después acepta el reto.</p>
     <div class="row"><button class="btn" id="go" type="button">Aceptar el reto</button></div></div>
     <div id="challenge"></div>`;
