@@ -52,9 +52,11 @@ a{color:var(--cyan)}
 .chip:hover{border-color:var(--cyan)}
 .shop{margin-top:22px;padding:22px;border-radius:22px;border:1px solid rgba(255,212,94,.4);background:linear-gradient(160deg,rgba(255,212,94,.08),rgba(138,63,252,.1))}
 .shop h3{font-size:1.6rem;margin-bottom:4px}
-.pcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:16px;margin-top:16px}
-.pc{display:grid;gap:10px;text-align:center}
-.pc-art{position:relative;aspect-ratio:220/320;border-radius:16px;background-repeat:no-repeat;background-size:363.64% auto;border:3px solid rgba(255,255,255,.25);box-shadow:0 10px 30px rgba(0,0,0,.35);overflow:hidden}
+.pcs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+@media(min-width:760px){.pcs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.pc{display:grid;gap:10px;text-align:center;grid-template-rows:auto 2.6em auto auto;align-content:start}
+.pc-name{font-weight:700;font-size:.9rem;color:var(--pearl);line-height:1.3}
+.pc-art{position:relative;aspect-ratio:2/3;border-radius:16px;background-repeat:no-repeat;background-size:363.64% auto;border:3px solid rgba(255,255,255,.25);box-shadow:0 10px 30px rgba(0,0,0,.35);overflow:hidden}
 .pc.locked .pc-art{filter:grayscale(1) brightness(.45)}
 .pc.owned .pc-art{border-color:var(--gold);box-shadow:0 0 24px rgba(255,183,3,.45)}
 .pc-art b{position:absolute;left:0;right:0;bottom:0;padding:18px 8px 8px;background:linear-gradient(transparent,rgba(5,6,26,.85));color:#fff;font:400 1.15rem var(--font-display)}
@@ -360,6 +362,7 @@ input[type=range]{width:100%;accent-color:var(--cyan);height:28px}
       <span class="eyebrow">Paso 2</span>
       <h2 id="map-title">Tu ruta por Moneyverse</h2>
       <p>Cada planeta tiene un video corto y un reto. Pasa el reto y se abre el siguiente.</p>
+      <p class="coin-note">Cada reto te da monedas. Al final del viaje, cámbialas por photocards de tus personajes favoritos.</p>
     </div>
     <div class="route" id="route"></div>
   </section>
@@ -376,7 +379,7 @@ input[type=range]{width:100%;accent-color:var(--cyan);height:28px}
         <div class="chip"><span class="coin"></span><b id="pass-coins">0</b>&nbsp;monedas</div>
       </div>
       <div class="bar" aria-hidden="true"><i id="pass-bar"></i></div>
-      <p class="coin-note" id="pass-reward">Guarda tus monedas: con 50 monedas canjeas una photocard de Benja, Bruto, Sofi o Marta.</p>
+      <p class="coin-note" id="pass-reward">Guarda tus monedas: cámbialas por photocards de tus personajes favoritos. Parten en 50 monedas.</p>
       <p class="muted" style="font-size:.92rem">Tu rango sube cuando dominas planetas: Novato/a de órbita (recién partes), Piloto (1 planeta), Comandante (3) y Leyenda de Moneyverse (todos los planetas de tu mundo).</p>
       <div class="stamps" id="stamps"></div>
       <p id="pass-final" class="muted" hidden></p>
@@ -528,27 +531,59 @@ const DN=()=>{const k=S.dupla||'benja';if(!S.done[k]||typeof S.done[k]!=='object
 const earnedC=()=>Object.values(DN()).reduce((a,b)=>a+b,0);
 const coins=()=>{if(!S.spent||typeof S.spent!=='object')S.spent={};return Math.max(0,earnedC()-(S.spent[S.dupla||'benja']||0))};
 /* ============ Photocards para canjear (recortes de las imágenes de las duplas) ============ */
-const PC_COST=50;
+const PC_MIN=50;
+/* Photocards para canjear, de menor a mayor precio.
+   Para usar una imagen propia: súbela junto al index.html y pon su nombre en file (ej. file:'pc-benja-1.webp').
+   Sin file, se usa un recorte de las imágenes de las duplas (img + crop: x, y, ancho, alto). */
 const PCS=[
- {id:'benja',name:'Benja',img:'duo-benja.webp',pos:'6.9% 48.8%'},
- {id:'bruto',name:'Bruto',img:'duo-benja.webp',pos:'93.1% 48.8%'},
- {id:'sofi',name:'Sofi',img:'duo-sofi.webp',pos:'6.9% 48%'},
- {id:'marta',name:'Marta',img:'duo-sofi.webp',pos:'93.1% 48%'}
-];
+ {id:'benja-neon',     name:'Benja: Cartas Estelares Neón',          cost:50, file:'pc-benja-neon.webp'},
+ {id:'cholito-alegre', name:'Cholito, el Perrito Alegre',            cost:60, file:'pc-cholito-alegre.webp'},
+ {id:'sofi-neon',      name:'Sofi: Sonrisa y neón brillante',        cost:70, file:'pc-sofi-neon.webp'},
+ {id:'benja-mentor',   name:'Benja y el mentor estelar',             cost:80, file:'pc-benja-mentor.webp'},
+ {id:'marta-retrato',  name:'Retrato encantador de Marta',           cost:90, file:'pc-marta-retrato.webp'},
+ {id:'bruto-cartas',   name:'Bruto y sus cartas mágicas',            cost:100,file:'pc-bruto-cartas.webp'},
+ {id:'cholito-pelota', name:'Cholito y su pelota brillante',         cost:110,file:'pc-cholito-pelota.webp'},
+ {id:'bruto-guardian', name:'Bruto, Guardián de los Cielos Cósmicos',cost:120,file:'pc-bruto-guardian.webp'}
+].sort((a,b)=>a.cost-b.cost);
+function pcStyle(x){
+  if(x.file)return `background-image:url(${x.file});background-size:cover;background-position:center`;
+  const [cx,cy,cw,ch]=x.crop,iw=800,ih=x.img==='duo-sofi.webp'?445:443;
+  return `background-image:url(${x.img});background-size:${(iw/cw*100).toFixed(2)}% auto;background-repeat:no-repeat;background-position:${(cx/(iw-cw)*100).toFixed(2)}% ${(cy/(ih-ch)*100).toFixed(2)}%`;
+}
+function downloadPc(x){
+  const name='moneyverse-photocard-'+x.id+'.png';
+  const im=new Image();im.onload=()=>{
+    if(x.file){const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);
+      c.toBlob(bl=>{const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=name;document.body.appendChild(a);a.click();
+        setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)},'image/png');return}
+    const W=660,H=990,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+    {const [cx,cy,cw,ch]=x.crop;g.drawImage(im,cx,cy,cw,ch,0,0,W,H)}
+    const gr=g.createLinearGradient(0,H-220,0,H);gr.addColorStop(0,'rgba(5,6,26,0)');gr.addColorStop(1,'rgba(5,6,26,.9)');g.fillStyle=gr;g.fillRect(0,H-220,W,220);
+    g.fillStyle='#fff';g.textAlign='center';g.font='64px "Lilita One", sans-serif';g.fillText(x.name,W/2,H-90);
+    g.font='700 26px "Plus Jakarta Sans", sans-serif';g.fillStyle='#ffd45e';g.fillText('Moneyverse',W/2,H-44);
+    g.strokeStyle='#ffb703';g.lineWidth=14;g.strokeRect(7,7,W-14,H-14);
+    c.toBlob(bl=>{const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=name;document.body.appendChild(a);a.click();
+      setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)},'image/png');
+  };
+  im.onerror=()=>toast('No se pudo descargar. Intenta de nuevo.');
+  im.src=x.file||x.img;
+}
 function renderShop(){
   if(!S.cards||typeof S.cards!=='object')S.cards={};
-  const c=coins(),own=PCS.filter(x=>S.cards[x.id]).length;
-  $('#shop-msg').textContent=!S.dupla?'Elige tu dupla y junta monedas en los planetas. Cada photocard cuesta '+PC_COST+' monedas.'
-    :own===PCS.length?'¡Completaste la colección! Tienes las 4 photocards de Moneyverse.'
-    :c>=PC_COST?'Tienes '+c+' monedas. Elige una photocard y canjéala por '+PC_COST+' monedas.'
-    :'Tienes '+c+' monedas. Te faltan '+(PC_COST-c)+' para canjear una photocard.';
+  const c=coins(),own=PCS.filter(x=>S.cards[x.id]).length,next=PCS.find(x=>!S.cards[x.id]);
+  $('#shop-msg').textContent=!S.dupla?'Elige tu dupla y junta monedas en los planetas. Las photocards parten en '+PC_MIN+' monedas.'
+    :!next?'¡Completaste la colección! Tienes todas las photocards de Moneyverse.'
+    :c>=next.cost?'Tienes '+c+' monedas. Elige una photocard para canjear.'
+    :'Tienes '+c+' monedas. Te faltan '+(next.cost-c)+' para la photocard de '+next.name+'.';
   $('#pcs').innerHTML=PCS.map(x=>{const o=!!S.cards[x.id];
-    return `<div class="pc ${o?'owned':'locked'}"><div class="pc-art" role="img" aria-label="Photocard de ${x.name}" style="background-image:url(${x.img});background-position:${x.pos}"><b>${x.name}</b></div>
-      ${o?'<span class="own">¡Es tuya!</span>':`<button class="btn gold" type="button" data-pc="${x.id}" ${c>=PC_COST&&S.dupla?'':'disabled'}>Canjear · ${PC_COST}</button>`}</div>`}).join('');
+    return `<div class="pc ${o?'owned':'locked'}"><div class="pc-art" role="img" aria-label="Photocard: ${x.name}" style="${pcStyle(x)}"></div><span class="pc-name">${x.name}</span>
+      ${o?`<span class="own">¡Es tuya!</span><button class="btn ghost" type="button" data-dl="${x.id}">Descargar</button>`
+         :`<button class="btn gold" type="button" data-pc="${x.id}" ${c>=x.cost&&S.dupla?'':'disabled'}>Canjear · ${x.cost}</button>`}</div>`}).join('');
   $('#pcs').querySelectorAll('[data-pc]').forEach(b=>b.addEventListener('click',()=>{
-    if(coins()<PC_COST)return;const k=S.dupla||'benja';
-    S.spent[k]=(S.spent[k]||0)+PC_COST;S.cards[b.dataset.pc]=true;save();render();burst();SFX.win();
-    toast('¡Canjeaste la photocard de '+PCS.find(x=>x.id===b.dataset.pc).name+'!')}));
+    const x=PCS.find(y=>y.id===b.dataset.pc);if(coins()<x.cost)return;const k=S.dupla||'benja';
+    S.spent[k]=(S.spent[k]||0)+x.cost;S.cards[x.id]=true;save();render();burst();SFX.win();
+    toast('¡Canjeaste “'+x.name+'”! Ya la puedes descargar.')}));
+  $('#pcs').querySelectorAll('[data-dl]').forEach(b=>b.addEventListener('click',()=>downloadPc(PCS.find(y=>y.id===b.dataset.dl))));
 }
 const nDone=()=>Object.keys(DN()).length;
 const rankOf=n=>n>=PL().length?3:n>=3?2:n>=1?1:0;
@@ -560,7 +595,7 @@ function render(){
   $('#hud-coins').textContent=coins();
   $('#hud-rank').textContent=RANKS[rankOf(nDone())];
   {const o=S.dupla?DUPLAS[S.dupla].obj:'cartas o photocards';
-   $('#hud-rank').title='Junta monedas en cada planeta: con '+PC_COST+' canjeas una photocard.'}
+   $('#hud-rank').title='Junta monedas en cada planeta: con '+PC_MIN+' canjeas una photocard.'}
   renderShop();
   $('#hud-dupla').textContent=S.dupla?DUPLAS[S.dupla].name:'Elige dupla';
   document.querySelectorAll('.duo-card').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.dupla===S.dupla)));
@@ -609,12 +644,12 @@ function toast(msg){
 }
 document.querySelectorAll('.duo-card').forEach(b=>b.addEventListener('click',()=>{
   S.dupla=b.dataset.dupla;save();render();
-  toast('Viajas con '+DUPLAS[S.dupla].name+'.');
+  toast('Viajas con '+DUPLAS[S.dupla].name+'. Junta monedas: al final las cambias por photocards de tus personajes favoritos.');
   setTimeout(()=>$('#mapa').scrollIntoView({behavior:'smooth'}),350);
 }));
 $('#hud-dupla').addEventListener('click',()=>$('#dupla').scrollIntoView({behavior:'smooth'}));
 $('#hud-rank').addEventListener('click',()=>{const o=S.dupla?DUPLAS[S.dupla].obj:'cartas o photocards';
-  toast('Junta monedas en cada planeta: con '+PC_COST+' monedas canjeas una photocard de Benja, Bruto, Sofi o Marta.');
+  toast('Junta monedas en cada planeta y cámbialas por photocards de tus personajes favoritos. Parten en '+PC_MIN+' monedas.');
   if(document.body.classList.contains('v-profes'))return;$('#pasaporte').scrollIntoView({behavior:'smooth'})});
 $('#review').addEventListener('click',()=>{S.review=!S.review;save();render();toast(S.review?'Modo revisión activado.':'Modo revisión desactivado.')});
 $('#reset').addEventListener('click',()=>{S={dupla:null,done:{},review:false,cards:{},spent:{}};save();render();toast('Progreso borrado.')});
