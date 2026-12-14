@@ -1,0 +1,1094 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Moneyverse</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* Concepto: un mapa galáctico vertical. Planetas sobre una ruta, un mundo por dupla, cada uno abre un video vertical y un reto.
+   Estética tomada del logo: noche azul, cian y violeta eléctricos, moneda dorada como único cálido. Modo oscuro único (decisión de marca). */
+:root{
+  --space:#05061a; --space-2:#0a0d34; --panel:#101552; --panel-2:#161c6b;
+  --line:rgba(160,176,255,.22);
+  --pearl:#f4f2ff; --mute:#a9b0e6;
+  --cyan:#2de2e6; --violet:#8a3ffc; --magenta:#e04bf0; --gold:#ffb703; --gold-2:#ff8a3d;
+  --ok:#3be9a0; --bad:#ff6b8b;
+  --font-display:"Lilita One","Arial Rounded MT Bold",system-ui,sans-serif;
+  --font-body:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--space);color:var(--pearl);font-family:var(--font-body);font-size:16px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  background-image:
+    radial-gradient(60rem 40rem at 85% -10%,rgba(138,63,252,.28),transparent 60%),
+    radial-gradient(50rem 40rem at -10% 35%,rgba(45,226,230,.12),transparent 60%),
+    radial-gradient(55rem 40rem at 100% 80%,rgba(224,75,240,.14),transparent 60%);
+  background-attachment:fixed;
+  overflow-x:hidden;
+}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--space);z-index:60}
+.stars{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+main,header,footer,section{position:relative;z-index:1}
+.wrap{max-width:1080px;margin:0 auto}
+h1,h2,h3{font-family:var(--font-display);font-weight:400;line-height:1.05;margin:0;text-wrap:balance;letter-spacing:.01em}
+h2{font-size:clamp(2rem,5vw,3rem)}
+h3{font-size:1.35rem}
+p{margin:0}
+a{color:var(--cyan)}
+.eyebrow{font-size:.78rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--cyan)}
+.muted{color:var(--mute)}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:3px;border-radius:8px}
+
+/* HUD */
+.hud{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;margin:0 -16px;padding:10px 16px;background:linear-gradient(180deg,rgba(5,6,26,.95),rgba(5,6,26,.75));backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.hud-in{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.hud img{width:38px;height:38px;border-radius:50%;display:block}
+.hud .brand{font-family:var(--font-display);font-size:1.2rem;letter-spacing:.02em;margin-right:auto;display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--pearl)}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:rgba(22,28,107,.6);color:var(--pearl);font:700 .85rem var(--font-body);cursor:pointer;text-decoration:none;white-space:nowrap}
+.chip:hover{border-color:var(--cyan)}
+.shop{margin-top:22px;padding:22px;border-radius:22px;border:1px solid rgba(255,212,94,.4);background:linear-gradient(160deg,rgba(255,212,94,.08),rgba(138,63,252,.1))}
+.shop h3{font-size:1.6rem;margin-bottom:4px}
+.pcs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+@media(min-width:760px){.pcs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.pc{display:grid;gap:10px;text-align:center;grid-template-rows:auto 2.6em auto auto;align-content:start}
+.pc-name{font-weight:700;font-size:.9rem;color:var(--pearl);line-height:1.3}
+.pc-art{position:relative;aspect-ratio:2/3;border-radius:16px;background-repeat:no-repeat;background-size:363.64% auto;border:3px solid rgba(255,255,255,.25);box-shadow:0 10px 30px rgba(0,0,0,.35);overflow:hidden}
+.pc.locked .pc-art{filter:grayscale(1) brightness(.45)}
+.pc.owned .pc-art{border-color:var(--gold);box-shadow:0 0 24px rgba(255,183,3,.45)}
+.pc-art b{position:absolute;left:0;right:0;bottom:0;padding:18px 8px 8px;background:linear-gradient(transparent,rgba(5,6,26,.85));color:#fff;font:400 1.15rem var(--font-display)}
+.pc .btn{justify-self:center;padding:10px 16px;font-size:.95rem}
+.pc .btn[disabled]{opacity:.45;cursor:not-allowed;box-shadow:none}
+.pc .own{font-weight:800;color:var(--gold)}
+.chip.soc{padding:7px 9px}.chip.soc:hover{color:var(--cyan)}
+.tabs{max-width:1080px;margin:10px auto 0;display:flex;gap:6px}
+.tabs a{flex:1;text-align:center;padding:9px 12px;border-radius:12px;border:1px solid var(--line);color:var(--mute);font:700 .9rem var(--font-body);text-decoration:none}
+.tabs a:hover{color:var(--pearl);border-color:var(--cyan)}
+.tabs a[aria-current=page]{background:var(--cyan);border-color:var(--cyan);color:#071033}
+body.v-profes #app,body:not(.v-profes) #profes-view,body.v-profes .hud .kid-only,body.v-profes .hero-bg{display:none}
+.coin{width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe08a,var(--gold) 55%,#c97a00);display:inline-grid;place-items:center;color:#7a4a00;font:800 .68rem var(--font-body);box-shadow:0 0 10px rgba(255,183,3,.5)}
+.coin::before{content:"$"}
+.rank{display:none}
+.slash{display:none}
+#music[aria-pressed="false"] .slash{display:inline}
+@media(min-width:640px){.rank{display:inline-flex}}
+@media(max-width:560px){#music-l,.hud .brand span{display:none}.hud-in{gap:8px}.chip{padding:7px 10px}}
+
+/* Botones */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:0;border-radius:16px;padding:14px 24px;font:400 1.15rem var(--font-display);letter-spacing:.02em;cursor:pointer;text-decoration:none;color:#06103a;background:linear-gradient(180deg,#7ff6f8,var(--cyan));box-shadow:0 6px 0 #138d92,0 14px 30px rgba(45,226,230,.25);transition:transform .12s,box-shadow .12s}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #138d92}
+.btn.ghost{background:transparent;color:var(--pearl);box-shadow:inset 0 0 0 2px var(--line)}
+.btn.ghost:hover{box-shadow:inset 0 0 0 2px var(--cyan)}
+.btn.gold{background:linear-gradient(180deg,#ffd45e,var(--gold));box-shadow:0 6px 0 #b27200,0 14px 30px rgba(255,183,3,.22)}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+
+/* Hero: el video del logo es el fondo y se difumina al bajar */
+.hero-bg{position:fixed;top:0;left:50%;width:min(100%,640px);height:72svh;object-fit:cover;object-position:50% 40%;transform:translateX(-50%);z-index:0;pointer-events:none;will-change:opacity,filter;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 24%,#000 76%,transparent),linear-gradient(180deg,#000 62%,transparent 96%);-webkit-mask-composite:source-in;
+  mask-image:linear-gradient(90deg,transparent,#000 24%,#000 76%,transparent),linear-gradient(180deg,#000 62%,transparent 96%);mask-composite:intersect}
+@media(max-width:640px){.hero-bg{-webkit-mask-image:linear-gradient(180deg,#000 62%,transparent 96%);mask-image:linear-gradient(180deg,#000 62%,transparent 96%)}}
+.hero{min-height:calc(100svh - 60px);display:flex;align-items:flex-end;justify-content:center;padding-block:0 clamp(36px,6vw,64px)}
+.hero-copy{text-align:center;max-width:40rem;display:grid;justify-items:center}
+.hero h1{font-size:clamp(2.1rem,6.4vw,3.8rem);margin:0 0 14px;text-shadow:0 4px 30px rgba(5,6,26,.9)}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--cyan),var(--magenta));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.lead{font-size:clamp(1.05rem,2.4vw,1.25rem);max-width:34rem;color:#e4e4ff;text-shadow:0 2px 16px rgba(5,6,26,.9)}
+.cta-row{display:flex;flex-wrap:wrap;gap:14px;margin-top:26px;justify-content:center}
+.phone{position:relative;width:min(100%,300px);aspect-ratio:9/16;margin-inline:auto;border-radius:34px;padding:8px;background:linear-gradient(160deg,#2c3390,#0b0e3a);box-shadow:0 0 0 2px rgba(160,176,255,.3),0 30px 80px rgba(138,63,252,.35),0 0 60px rgba(45,226,230,.12)}
+.phone::before{content:"";position:absolute;top:14px;left:50%;width:70px;height:6px;border-radius:6px;background:rgba(0,0,0,.55);transform:translateX(-50%);z-index:3}
+.screen{position:relative;width:100%;height:100%;border-radius:27px;overflow:hidden;background:#000}
+.screen video{width:100%;height:100%;object-fit:cover;display:block}
+.screen iframe{width:100%;height:100%;border:0;display:block}
+
+/* Secciones */
+section.block{padding-block:clamp(40px,7vw,84px)}
+.sec-head{max-width:40rem;margin-bottom:28px;display:grid;gap:10px}
+.sec-head p{color:var(--mute);font-size:1.05rem}
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:8px}
+.how div{padding:20px;border-radius:20px;background:rgba(16,21,82,.6);border:1px solid var(--line)}
+.how b{display:block;font:400 1.4rem var(--font-display);margin-bottom:6px;color:var(--cyan)}
+.how div:nth-child(2) b{color:var(--magenta)}
+.how div:nth-child(3) b{color:var(--gold)}
+.how p{color:#d2d6ff;font-size:.97rem}
+@media(max-width:720px){.how{grid-template-columns:1fr}}
+
+/* Duplas */
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:760px){.duo{grid-template-columns:1fr}}
+.duo-card{position:relative;text-align:left;border:2px solid var(--line);border-radius:26px;padding:22px;cursor:pointer;color:var(--pearl);font:inherit;overflow:hidden;background:rgba(16,21,82,.7);transition:transform .15s,border-color .15s;min-height:300px;display:flex;flex-direction:column;gap:10px}
+.duo-card:hover{transform:translateY(-4px)}
+.duo-card[aria-pressed="true"]{border-color:var(--cyan);box-shadow:0 0 0 4px rgba(45,226,230,.18),0 20px 60px rgba(45,226,230,.12)}
+.duo-card.b{background:linear-gradient(150deg,rgba(33,48,150,.8),rgba(16,21,82,.8))}
+.duo-card.s{background:linear-gradient(150deg,rgba(112,40,170,.7),rgba(16,21,82,.8))}
+.duo-art{position:relative;margin-bottom:6px;display:grid;place-items:center}
+.duo-art img{width:100%;max-width:380px;height:auto;display:block;filter:drop-shadow(0 14px 22px rgba(0,0,0,.45));transition:transform .25s}
+.duo-card:hover .duo-art img{transform:scale(1.04) rotate(-1deg)}
+.card-art{position:absolute;width:78px;height:108px;border-radius:12px;top:6px;border:2px solid rgba(255,255,255,.55);display:grid;place-items:center;font:400 2.2rem var(--font-display);color:#fff;box-shadow:0 10px 24px rgba(0,0,0,.35)}
+.b .card-art:nth-child(1){left:6px;transform:rotate(-10deg);background:linear-gradient(160deg,#5ef2ff,#2d6bff)}
+.b .card-art:nth-child(2){left:62px;transform:rotate(2deg);background:linear-gradient(160deg,#b69cff,#5a3df0);z-index:1}
+.b .card-art:nth-child(3){left:118px;transform:rotate(13deg);background:linear-gradient(160deg,#ffd45e,#ff8a3d);color:#5b2b00}
+.s .card-art{background:linear-gradient(160deg,#ffb3ec,#e04bf0);border-radius:8px;border-width:5px;border-color:#fff}
+.s .card-art:nth-child(1){left:6px;transform:rotate(-8deg)}
+.s .card-art:nth-child(2){left:62px;transform:rotate(3deg);background:linear-gradient(160deg,#9fe9ff,#6d6bff);z-index:1}
+.s .card-art:nth-child(3){left:118px;transform:rotate(12deg);background:linear-gradient(160deg,#ffe29a,#ff8ab5);color:#6b1d44}
+.duo-card h3{font-size:1.9rem}
+.duo-card .who{font-size:.95rem;color:#dfe0ff}
+.duo-card .pick{margin-top:auto;font:800 .82rem var(--font-body);letter-spacing:.12em;text-transform:uppercase;color:var(--cyan)}
+.note{margin-top:14px;color:var(--mute);font-size:.92rem}
+
+/* Mapa */
+.route{position:relative;display:grid;gap:10px;padding-block:8px}
+.route::before{content:"";position:absolute;left:50%;top:40px;bottom:40px;width:0;border-left:3px dashed rgba(45,226,230,.28);transform:translateX(-50%)}
+.stop{position:relative;display:grid;grid-template-columns:1fr 112px 1fr;align-items:center;gap:14px}
+.stop .txt{max-width:300px}
+.stop:nth-child(odd) .txt{grid-column:1;grid-row:1;text-align:right;justify-self:end}
+.stop:nth-child(odd) .orb-btn{grid-column:2;grid-row:1}
+.stop:nth-child(even) .txt{grid-column:3;grid-row:1;text-align:left;justify-self:start}
+.stop:nth-child(even) .orb-btn{grid-column:2;grid-row:1}
+.orb-btn{background:none;border:0;padding:0;cursor:pointer;width:112px;height:112px;position:relative;display:grid;place-items:center;font:inherit;color:inherit;transform:translate(var(--mx,0px),var(--my,0px)) scale(var(--s,1)) rotate(var(--r,0deg));transition:transform .22s cubic-bezier(.3,1.4,.5,1)}
+.orb-btn:hover,.orb-btn:focus-visible{--s:1.16;--r:-4deg}
+.orb-btn:hover .orb{box-shadow:0 0 52px var(--glow),inset -10px -12px 22px rgba(0,0,0,.35)}
+.stop:hover .name{color:var(--cyan)}
+.orb{position:relative;width:84px;height:84px;border-radius:50%;background:radial-gradient(circle at 32% 28%,var(--c1),var(--c2) 70%);box-shadow:0 0 30px var(--glow),inset -10px -12px 22px rgba(0,0,0,.35);transition:transform .2s;animation:bob 5s ease-in-out infinite alternate}
+.stop:nth-child(even) .orb{animation-delay:-2.5s}
+@keyframes bob{from{transform:translateY(-4px)}to{transform:translateY(5px)}}
+.orb::after{content:"";position:absolute;left:-26%;top:38%;width:152%;height:24%;border:3px solid rgba(255,255,255,.55);border-radius:50%;transform:rotate(-18deg);border-bottom-color:transparent;pointer-events:none;opacity:.8}
+.orb-num{font:400 1.8rem var(--font-display);color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.5);position:relative;z-index:1}
+.stop.locked .orb{filter:grayscale(.85) brightness(.55);box-shadow:none;animation:none}
+.stop.locked .orb-btn{cursor:not-allowed}
+.stop .name{font:400 1.35rem var(--font-display);line-height:1.1}
+.stop .tag{font-size:.9rem;color:var(--mute);margin-top:4px}
+.stop .state{display:inline-block;margin-top:8px;font:800 .72rem var(--font-body);letter-spacing:.12em;text-transform:uppercase;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--mute)}
+.stop.ready .state{color:#06103a;background:var(--cyan);border-color:var(--cyan)}
+.stop.done .state{color:#04281a;background:var(--ok);border-color:var(--ok)}
+.badge-done{position:absolute;right:6px;bottom:8px;width:32px;height:32px;border-radius:50%;background:var(--ok);display:grid;place-items:center;box-shadow:0 0 0 3px var(--space)}
+.badge-lock{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+@media(max-width:560px){
+  .stop{grid-template-columns:1fr 92px 1fr;gap:8px}
+  .orb-btn{width:92px;height:92px}.orb{width:68px;height:68px}
+  .stop .tag{display:none}.stop .name{font-size:1.12rem}
+}
+
+/* Pasaporte */
+.pass{display:grid;gap:20px;padding:clamp(20px,4vw,34px);border-radius:28px;background:linear-gradient(150deg,rgba(22,28,107,.8),rgba(16,21,82,.6));border:1px solid var(--line)}
+.stamps{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:14px}
+.stamp{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;text-align:center;border:2px dashed var(--line);color:var(--mute);font:400 .9rem var(--font-display);line-height:1.05;padding:8px;position:relative}
+.stamp.on{border:3px solid #fff;color:#fff;background:radial-gradient(circle at 32% 28%,var(--c1),var(--c2));box-shadow:0 0 24px var(--glow);transform:rotate(-6deg)}
+.stamp.on:nth-child(even){transform:rotate(5deg)}
+.pass-top{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+.bar{height:10px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--magenta));border-radius:99px;transition:width .6s}
+.big-rank{font:400 clamp(1.6rem,4vw,2.4rem) var(--font-display)}
+
+/* Para profes */
+.talk{display:grid;gap:10px}
+details.q{border:1px solid var(--line);border-radius:16px;background:rgba(16,21,82,.5);padding:0 18px}
+details.q summary{cursor:pointer;padding:14px 0;font-weight:700;list-style:none;display:flex;gap:12px;align-items:center}
+details.q summary::-webkit-details-marker{display:none}
+details.q summary::after{content:"+";margin-left:auto;font:400 1.5rem var(--font-display);color:var(--cyan)}
+details.q[open] summary::after{content:"–"}
+details.q p{padding:0 0 16px;color:#d8dbff}
+
+.mediator{display:grid;gap:20px;padding:clamp(18px,3vw,28px);border-radius:26px;background:linear-gradient(150deg,rgba(22,28,107,.75),rgba(16,21,82,.55));border:1px solid var(--line)}
+.med-head{font:800 .78rem var(--font-body);letter-spacing:.14em;text-transform:uppercase;color:var(--cyan)}
+.chat{display:grid;gap:10px}
+.bub{max-width:min(520px,88%);padding:12px 16px;border-radius:18px;font-size:.98rem}
+.bub small{display:block;font-weight:800;letter-spacing:.06em;margin-bottom:2px}
+.bub.me{background:rgba(45,226,230,.13);border:1px solid rgba(45,226,230,.4);border-bottom-left-radius:4px}
+.bub.me small{color:var(--cyan)}
+.bub.you{justify-self:end;background:rgba(224,75,240,.14);border:1px solid rgba(224,75,240,.4);border-bottom-right-radius:4px}
+.bub.you small{color:#f19bf9}
+.tips{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.tips div{padding:14px;border-radius:16px;background:rgba(10,13,52,.7);border:1px solid var(--line)}
+.tips b{display:block;font:400 1.15rem var(--font-display);color:var(--gold);margin-bottom:4px}
+.tips p{font-size:.92rem;color:#d2d6ff}
+@media(max-width:720px){.tips{grid-template-columns:1fr}}
+footer{padding-block:40px 60px;border-top:1px solid var(--line);color:var(--mute);font-size:.92rem;display:grid;gap:12px}
+footer .fine{max-width:46rem}
+.linkbtn{background:none;border:0;color:var(--mute);text-decoration:underline;cursor:pointer;font:inherit;padding:0;text-align:left}
+
+/* Hoja de misión */
+.sheet{position:fixed;inset:0;z-index:100;background:var(--space);overflow-y:auto;overscroll-behavior:contain;animation:rise .25s ease-out;
+  background-image:radial-gradient(50rem 36rem at 80% -10%,var(--glow2,rgba(138,63,252,.3)),transparent 60%)}
+@keyframes rise{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+.sheet-top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));background:rgba(5,6,26,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.sheet-top h2{font-size:1.4rem;margin-right:auto}
+.sheet-top .x{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:rgba(22,28,107,.7);color:var(--pearl);cursor:pointer;font:400 1.5rem var(--font-display);line-height:1}
+.sheet-body{max-width:1000px;margin:0 auto;padding:24px max(16px,env(safe-area-inset-right,0px)) calc(60px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+@media(max-width:820px){.sheet-body{grid-template-columns:1fr}.sheet-body .phone{width:min(76%,290px)}}
+.sheet-body .phone{position:sticky;top:84px}
+@media(max-width:820px){.sheet-body .phone{position:relative;top:0}}
+.ph-empty{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:12px;padding:20px 16px 22px;background:
+  radial-gradient(circle at 50% 28%,var(--c1),var(--c2) 38%,transparent 39%),
+  linear-gradient(180deg,#0a0d34,#05061a);text-align:left}
+.ph-empty .soon{align-self:flex-start;font:800 .7rem var(--font-body);letter-spacing:.14em;text-transform:uppercase;background:rgba(0,0,0,.5);border:1px solid var(--line);padding:5px 10px;border-radius:99px}
+.ph-empty .bubble{background:rgba(255,255,255,.95);color:#10143f;border-radius:16px 16px 16px 4px;padding:12px 14px;font-size:.92rem;line-height:1.35;font-weight:600}
+.ph-empty .bubble small{display:block;font-weight:800;color:#5a3df0;margin-bottom:3px;letter-spacing:.04em}
+.ph-empty .hint{font-size:.78rem;color:var(--mute)}
+.task h3{font-size:1.9rem;margin-bottom:6px}
+.task .intro{font-size:1.08rem;line-height:1.55;color:var(--pearl);margin:0 0 18px;padding-left:14px;border-left:3px solid var(--cyan)}
+.coin-note{display:flex;align-items:center;gap:10px;margin:14px 0 6px;padding:12px 16px;border-radius:14px;border:1px solid rgba(255,212,94,.45);background:rgba(255,212,94,.1);color:var(--pearl);font-weight:700}
+.coin-note::before{content:"";flex:none;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3b0,#ffd45e 45%,#e0a100)}
+.stepper{display:flex;gap:8px;margin-bottom:18px}
+.stepper span{flex:1;padding:8px 10px;border-radius:12px;border:1px solid var(--line);font:800 .75rem var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);text-align:center}
+.stepper span.on{color:#06103a;background:var(--cyan);border-color:var(--cyan)}
+.stepper span.ok{color:var(--ok);border-color:var(--ok)}
+.card{padding:20px;border-radius:22px;background:rgba(16,21,82,.7);border:1px solid var(--line);display:grid;gap:14px}
+.opts{display:grid;gap:10px}
+.opt{width:100%;text-align:left;padding:14px 16px;border-radius:14px;border:2px solid var(--line);background:rgba(10,13,52,.8);color:var(--pearl);font:600 1rem var(--font-body);cursor:pointer;transition:border-color .12s,background .12s}
+.opt:hover:not([disabled]){border-color:var(--cyan)}
+.opt.ok{border-color:var(--ok);background:rgba(59,233,160,.14)}
+.opt.bad{border-color:var(--bad);background:rgba(255,107,139,.14)}
+.say{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:16px;background:rgba(45,226,230,.09);border:1px solid rgba(45,226,230,.35)}
+.say .av{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(160deg,var(--violet),var(--cyan));font:400 1.15rem var(--font-display);color:#fff}
+.say p{font-size:.96rem}
+.say b{color:var(--cyan)}
+.fb{font-weight:800;min-height:1.4em}
+.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.progress{font:800 .75rem var(--font-body);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+input[type=range]{width:100%;accent-color:var(--cyan);height:28px}
+.slider label{display:flex;justify-content:space-between;font-weight:700;margin-bottom:4px}
+.slider output{color:var(--gold);font-family:var(--font-display);font-size:1.2rem}
+.shelf{display:flex;gap:10px;flex-wrap:wrap;min-height:84px;align-items:flex-end}
+.mini{width:54px;height:76px;border-radius:9px;border:2px solid rgba(255,255,255,.6);background:linear-gradient(160deg,#9fe9ff,#6d6bff);display:grid;place-items:center;font:400 1rem var(--font-display);color:#fff;animation:pop .25s}
+.mini.s{background:linear-gradient(160deg,#ffb3ec,#e04bf0);border-width:4px;border-color:#fff;border-radius:6px}
+@keyframes pop{from{transform:scale(.6)}to{transform:none}}
+.big{font:400 2.1rem var(--font-display);color:var(--gold);line-height:1}
+.sortcard{padding:22px;border-radius:18px;border:2px solid var(--line);background:rgba(10,13,52,.85);text-align:center}
+.sortcard b{display:block;font:400 1.7rem var(--font-display)}
+.sortcard span{color:var(--mute);font-size:.95rem}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:480px){.three{grid-template-columns:1fr}}
+.msg{padding:18px;border-radius:20px 20px 20px 6px;background:#f4f2ff;color:#10143f;line-height:2.1;font-weight:600}
+.seg{border:0;background:rgba(16,21,82,.08);color:inherit;font:inherit;padding:2px 6px;border-radius:8px;cursor:pointer;border-bottom:2px dashed rgba(16,21,82,.35)}
+.seg[aria-pressed=true]{background:#ff6b8b;color:#fff;border-bottom-color:#c1244a}
+.seg.hit{background:#1cc58b;color:#032b1d;border-bottom-color:#0a7a54}
+.seg.miss{outline:3px solid var(--gold)}
+.bars{display:flex;align-items:flex-end;gap:5px;height:150px;padding-top:10px}
+.bars div{flex:1;display:flex;gap:2px;align-items:flex-end;height:100%}
+.bars i{flex:1;border-radius:4px 4px 0 0;min-height:2px;transition:height .25s}
+.bars .g{background:linear-gradient(180deg,var(--ok),#0e8f61)}
+.bars .r{background:linear-gradient(180deg,var(--bad),#a02045)}
+.legend{display:flex;gap:16px;font-size:.85rem;color:var(--mute)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{padding:14px;border-radius:14px;background:rgba(10,13,52,.85);border:1px solid var(--line)}
+.stat small{display:block;color:var(--mute);font-weight:700}
+.stat b{font:400 1.5rem var(--font-display)}
+.wheel{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.wheel i{aspect-ratio:1;border-radius:50%;background:#2a2f9e;border:2px solid rgba(255,255,255,.2);transition:all .15s}
+.wheel i.win{background:var(--ok)}
+.wheel i.on{outline:3px solid var(--gold);transform:scale(1.12)}
+.reward{text-align:center;display:grid;gap:14px;justify-items:center;padding:10px 0}
+.reward .stamp{width:130px;font-size:1.15rem}
+.reward h3{font-size:2.2rem}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:200}
+
+/* Cohete que cruza por detrás del contenido */
+.rocket{position:fixed;left:0;top:0;width:clamp(56px,7vw,92px);height:auto;z-index:0;pointer-events:none;opacity:0;will-change:transform}
+/* Escenas de personajes conversando */
+.scene{display:flex;align-items:flex-end;justify-content:center;gap:clamp(8px,3vw,28px);padding:6px 0 0;min-height:150px;position:relative;z-index:1}
+.av{flex:none;width:clamp(64px,10vw,96px);aspect-ratio:1;border-radius:50%;background-repeat:no-repeat;background-size:230%;border:3px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.4);opacity:0;transform:translateY(30px) scale(.8);transition:opacity .6s,transform .6s cubic-bezier(.3,1.6,.5,1)}
+.scene.on .av{opacity:1;transform:none;animation:bob 2.6s ease-in-out .7s infinite}
+.scene.on .av.r{animation-delay:1.9s}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-8px) rotate(-3deg)}}
+.talk2{display:grid;gap:8px;max-width:min(420px,58vw);padding-bottom:8px}
+.bub2{padding:9px 14px;border-radius:16px;font-weight:700;font-size:.95rem;line-height:1.35;opacity:0;transform:translateY(10px);transition:opacity .4s,transform .4s;color:#05061a;background:#f3f3ff;justify-self:start;border-bottom-left-radius:4px}
+.bub2.r{justify-self:end;background:var(--cyan);border-bottom-left-radius:16px;border-bottom-right-radius:4px}
+.bub2.show{opacity:1;transform:none}
+.bub2 small{display:block;font-size:.72rem;font-weight:800;opacity:.6}
+.dog{position:relative;width:clamp(90px,13vw,130px);aspect-ratio:2/3;border-radius:14px;background-size:cover;background-position:center;opacity:0;transform:translateX(-60px) rotate(-8deg);transition:opacity .6s,transform .8s cubic-bezier(.3,1.5,.5,1);box-shadow:0 10px 26px rgba(0,0,0,.4)}
+.scene.on .dog{opacity:1;transform:none;animation:hop 1.4s ease-in-out 1s infinite}
+@keyframes hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-14px) rotate(2deg)}60%{transform:translateY(-14px) rotate(-2deg)}}
+.dogw{position:relative;flex:none;padding-bottom:26px}
+.ball{position:absolute;bottom:0;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#f4ff9a,#c8e600 60%,#8aa100);left:calc(50% - 11px);opacity:0}
+.scene.on .ball{opacity:1;animation:roll 3.2s ease-in-out 1s infinite}
+@keyframes roll{0%,100%{transform:translateX(-50px) rotate(0)}50%{transform:translateX(50px) rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.rocket{display:none}.av,.dog,.bub2{opacity:1!important;transform:none!important}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+
+<canvas class="stars" id="stars" aria-hidden="true"></canvas>
+<img class="rocket" id="rocket" src="cohete.png" alt="" aria-hidden="true">
+<video class="hero-bg" id="herobg" src="intro.mp4" poster="intro-poster.jpg" autoplay muted loop playsinline aria-hidden="true"></video>
+
+<header class="hud">
+  <div class="hud-in">
+    <a class="brand" href="#inicio" aria-label="Moneyverse, inicio"><img src="logo-round.webp" alt="" width="38" height="38"><span>Moneyverse</span></a>
+    <a class="chip soc" href="https://www.youtube.com/@moneyverse_cl" target="_blank" rel="noopener" aria-label="YouTube de Moneyverse" title="YouTube"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4" fill="currentColor"/><path d="M10 9l5 3-5 3z" fill="#05061a"/></svg></a>
+    <a class="chip soc" href="https://www.instagram.com/moneyverse.cl/" target="_blank" rel="noopener" aria-label="Instagram de Moneyverse" title="Instagram"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg></a>
+    <button class="chip rank kid-only" id="hud-rank" type="button" title="Junta monedas en cada planeta y al final cámbialas por cartas y photocards de tus personajes favoritos">Novato/a de órbita</button>
+    
+    <button class="chip kid-only" id="hud-dupla" type="button" aria-label="Cambiar de dupla">Elige dupla</button>
+    <span class="chip kid-only" aria-label="Tus monedas"><span class="coin"></span><b id="hud-coins">0</b></span>
+  </div>
+  <nav class="tabs" aria-label="Secciones">
+    <a href="#inicio" data-v="kids">Para chicos y chicas</a>
+    <a href="#profes" data-v="profes">Profes y apoderados</a>
+  </nav>
+</header>
+
+<main class="wrap" id="app">
+  <section class="hero" id="inicio">
+    <div class="hero-copy">
+      <p class="sr">Moneyverse</p>
+      <h1>¿Qué haces con <em>tu plata</em>?</h1>
+      <p class="lead">Historias de un minuto, retos y juegos para ordenar tus lucas. Sin sermones y sin ser fome.</p>
+      <div class="cta-row">
+        <a class="btn" href="#dupla">Despegar</a>
+        <a class="btn ghost" href="#mapa">Ir a jugar</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="que-es">
+    <div class="sec-head">
+      <span class="eyebrow">La plata</span>
+      <h2>Aprender de plata de forma entretenida</h2>
+      <p>Son historias cortas de personajes que quieren algo, no les alcanza la plata y tienen que ingeniárselas. Te puede pasar a ti, y aquí ves cómo resolverlo.</p>
+    </div>
+    <div class="how">
+      <div><b>Mira</b><p>Un video vertical de un minuto por planeta, con tu dupla favorita.</p></div>
+      <div><b>Decide</b><p>Un reto para probar lo que entendiste. Aquí te puedes equivocar sin drama.</p></div>
+      <div><b>Sube de nivel</b><p>Junta monedas, gana sellos y llena tu Pasaporte Moneyverse.</p></div>
+    </div>
+  </section>
+
+  <div class="scene" data-scene aria-hidden="true">
+    <div class="av " style="background-image:url(pc-benja-neon.webp);background-position:52% 18%" aria-hidden="true"></div>
+    <div class="talk2"><div class="bub2"><small>Benja</small>Bruto, ¿me prestas para el sobre épico?</div><div class="bub2 r"><small>Bruto</small>Primero dime: ¿lo necesitas o solo lo quieres?</div><div class="bub2"><small>Benja</small>Mmm… ¿las dos?</div></div>
+    <div class="av r" style="background-image:url(pc-bruto-cartas.webp);background-position:42% 16%" aria-hidden="true"></div>
+  </div>
+
+  <section class="block" id="dupla">
+    <div class="sec-head">
+      <span class="eyebrow">Paso 1</span>
+      <h2>¿Con quién viajas?</h2>
+      <p>Cada dupla tiene su propio mundo: Benja y Bruto recorren cinco planetas y Sofi y Marta, cuatro. Puedes cambiar cuando quieras y cada mundo guarda su avance.</p>
+    </div>
+    <div class="duo" role="group" aria-label="Elige tu dupla">
+      <button class="duo-card b" type="button" data-dupla="benja" aria-pressed="false">
+        <div class="duo-art"><img src="duo-benja.webp" alt="Benja y Bruto" width="800" height="500"></div>
+        <h3>Benja y Bruto</h3>
+        <p class="who">Benja tiene 16, es competitivo y vive para las cartas de estrategia. Bruto es el mago que solo él puede ver, y le hace las preguntas para aprender.</p>
+        <span class="pick">Viajar con ellos</span>
+      </button>
+      <button class="duo-card s" type="button" data-dupla="sofi" aria-pressed="false">
+        <div class="duo-art"><img src="duo-sofi.webp" alt="Sofi y Marta" width="800" height="500"></div>
+        <h3>Sofi y Marta</h3>
+        <p class="who">Sofi tiene 16, ama el K-pop y se emociona rápido. Su mamá Marta, con Cholito de testigo, la ayuda a pensar antes de comprar.</p>
+        <span class="pick">Viajar con ellas</span>
+      </button>
+    </div>
+  </section>
+
+  <div class="scene" data-scene aria-hidden="true">
+    <div class="av " style="background-image:url(pc-sofi-neon.webp);background-position:38% 20%" aria-hidden="true"></div>
+    <div class="talk2"><div class="bub2"><small>Sofi</small>¡Mamá! Salieron las photocards edición limitada.</div><div class="bub2 r"><small>Marta</small>¿Y si primero vemos cuánto tienes ahorrado?</div><div class="bub2"><small>Sofi</small>Ya, ya… ¡vamos a los planetas!</div></div>
+    <div class="av r" style="background-image:url(pc-marta-retrato.webp);background-position:46% 22%" aria-hidden="true"></div>
+  </div>
+
+  <section class="block" id="mapa">
+    <div class="sec-head">
+      <span class="eyebrow">Paso 2</span>
+      <h2 id="map-title">Tu ruta por Moneyverse</h2>
+      <p>Cada planeta tiene un video corto y un reto. Pasa el reto y se abre el siguiente.</p>
+      <p class="coin-note">Cada reto te da monedas. Al final del viaje, cámbialas por cartas y photocards de tus personajes favoritos.</p>
+    </div>
+    <div class="route" id="route"></div>
+  </section>
+
+  <div class="scene" data-scene aria-hidden="true">
+    <div class="dogw"><div class="dog" style="background-image:url(pc-cholito-pelota.webp)"></div><span class="ball"></span></div>
+    <div class="talk2"><div class="bub2 r"><small>Cholito</small>¡Guau! Junta monedas y canjea mis photocards.</div></div>
+  </div>
+
+  <section class="block" id="pasaporte">
+    <div class="sec-head">
+      <span class="eyebrow">Tu progreso</span>
+      <h2>Pasaporte Moneyverse</h2>
+      <p>Cada planeta dominado te deja un sello. Tu avance queda guardado en este dispositivo, sin registro y sin datos personales.</p>
+    </div>
+    <div class="pass">
+      <div class="pass-top">
+        <div><div class="muted" style="font-weight:700">Tu rango</div><div class="big-rank" id="pass-rank">Novato/a de órbita</div></div>
+        <div class="chip"><span class="coin"></span><b id="pass-coins">0</b>&nbsp;monedas</div>
+      </div>
+      <div class="bar" aria-hidden="true"><i id="pass-bar"></i></div>
+      <p class="coin-note" id="pass-reward">Guarda tus monedas: cámbialas por cartas y photocards de tus personajes favoritos. Parten en 50 monedas.</p>
+      <p class="muted" style="font-size:.92rem">Tu rango sube cuando dominas planetas: Novato/a de órbita (recién partes), Piloto (1 planeta), Comandante (3) y Leyenda de Moneyverse (todos los planetas de tu mundo).</p>
+      <div class="stamps" id="stamps"></div>
+      <p id="pass-final" class="muted" hidden></p>
+    </div>
+    <div class="shop" id="canje">
+      <h3>Canjea tus cartas y photocards</h3>
+      <p class="muted" id="shop-msg"></p>
+      <div class="pcs" id="pcs"></div>
+    </div>
+  </section>
+</main>
+
+<main class="wrap" id="profes-view">
+  <section class="block" id="profes-que-es" style="padding-bottom:0">
+    <div class="sec-head">
+      <span class="eyebrow">Para adultos</span>
+      <h2>Qué es Moneyverse</h2>
+      <p>Moneyverse es una serie de videos cortos y retos para que adolescentes aprendan de plata con historias que les podrían pasar. Cada dupla recorre su propio mundo de planetas, con temas como necesidades y deseos, inflación, de dónde sale la plata, tasas de interés, y apuestas y estafas. Busca que piensen antes de gastar y que la plata se converse en la casa y en la sala de clases.</p>
+    </div>
+  </section>
+
+  <section class="block" id="profes-sec">
+    <div class="sec-head">
+      <span class="eyebrow">Profes y apoderados</span>
+      <h2>Tú abres la conversación</h2>
+      <p>Moneyverse no pide que enseñes finanzas. Pide que acompañes. Tu rol es el de mediador: miras el video junto a los chicos, los dejas opinar primero, preguntas en vez de dar la respuesta y los ayudas a llegar a sus propias conclusiones.</p>
+    </div>
+    <div class="mediator">
+      <div class="med-head">Ejemplo de conversación · Planeta 1, Necesidades vs. Deseos</div>
+      <div class="chat">
+        <div class="bub me"><small>Mediador</small>Benja decía que necesitaba el sobre épico. ¿Tú qué crees?</div>
+        <div class="bub you"><small>Estudiante</small>Que no lo necesita, lo quiere no más.</div>
+        <div class="bub me"><small>Mediador</small>Interesante. ¿Cómo se nota la diferencia entre algo que necesitas y algo que quieres?</div>
+        <div class="bub you"><small>Estudiante</small>Lo que necesitas te hace falta sí o sí. Lo otro es un gusto.</div>
+        <div class="bub me"><small>Mediador</small>Justo eso. ¿Y qué fue lo último que compraste tú? ¿Era necesidad o deseo?</div>
+      </div>
+      <div class="tips">
+        <div><b>Miren juntos</b><p>Ve el video con ellos. No lo expliques antes.</p></div>
+        <div><b>Pregunta, no corrijas</b><p>Si se equivocan, repregunta. Que lo descubran ellos.</p></div>
+        <div><b>Cierra con algo pequeño</b><p>Termina con una decisión simple: “esta semana voy a…”.</p></div>
+      </div>
+    </div>
+    <h3 style="margin:34px 0 14px">Una pregunta para cada planeta</h3>
+    <div class="talk" id="talk"></div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <div><b style="color:var(--pearl)">Moneyverse</b> · Proyecto de título del Magíster en Comunicación e Innovación de Contenidos, Universidad de los Andes y El Mercurio.</div>
+  <div><a href="https://www.youtube.com/@moneyverse_cl" target="_blank" rel="noopener">YouTube @moneyverse_cl</a> · <a href="https://www.instagram.com/moneyverse.cl/" target="_blank" rel="noopener">Instagram @moneyverse.cl</a></div>
+  <div><b style="color:var(--pearl)">Contáctanos:</b> <a href="mailto:proyectomoneyversecl@gmail.com">proyectomoneyversecl@gmail.com</a></div>
+  <p class="fine">Contenido educativo. No constituye asesoría financiera. Las apuestas son solo para personas mayores de edad y no son una forma de ahorrar ni de invertir.</p>
+  <div><button class="linkbtn" id="review" type="button">Modo revisión: abrir todos los planetas</button> · <button class="linkbtn" id="reset" type="button">Borrar mi progreso</button></div>
+</footer>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" hidden>
+  <div class="sheet-top"><h2 id="sheet-title"></h2><button class="x" id="sheet-x" type="button" aria-label="Cerrar">×</button></div>
+  <div class="sheet-body">
+    <div class="phone"><div class="screen" id="screen"></div></div>
+    <div class="task" id="task"></div>
+  </div>
+</div>
+
+<script>
+/* ============ Videos ============
+   Para agregar un video, pega su link en la línea del planeta y la dupla que corresponda.
+   Sirve un link de YouTube (shorts, watch o youtu.be) o la ruta de un mp4 vertical (9:16).
+   Ejemplo: 'benja-2':'https://www.youtube.com/shorts/XXXXXXXXXXX',
+   Si dejas null, se muestra el cartel de "Video del planeta". */
+const VIDEOS = {
+  /* Mundo de Benja y Bruto */
+  'benja-1':'https://www.youtube.com/shorts/bS3jrzaG9hM',     /* 1. Necesidades vs. Deseos */
+  'benja-2':'https://www.youtube.com/shorts/H48q4oR3frU',     /* 2. Inflación */
+  'benja-3':'https://www.youtube.com/shorts/fZKk0OdRblo',     /* 3. De dónde sale la plata */
+  'benja-4':'https://www.youtube.com/shorts/_wq7gBgIW8o',     /* 4. Con qué pagar */
+  'benja-5':'https://www.youtube.com/shorts/rsYm47Tp8jE',     /* 5. Apuestas y estafas */
+  /* Mundo de Sofi y Marta */
+  'sofi-1':'https://www.youtube.com/shorts/_vJekJGggP0',      /* 1. Necesidades vs. Deseos */
+  'sofi-2':'https://www.youtube.com/shorts/t-YWE2j0-YM',      /* 2. Tasas de interés */
+  'sofi-3':'https://www.youtube.com/shorts/K34GU1z_vzc',      /* 3. De dónde sale la plata */
+  'sofi-4':'https://www.youtube.com/shorts/h0ryZK1Mj0E',      /* 4. Apuestas y estafas */
+};
+
+/* Convierte cualquier link de YouTube en su id (o null si no es YouTube) */
+function ytId(u){const m=String(u).match(/(?:youtube\.com\/(?:shorts\/|embed\/|live\/|watch\?(?:.*&)?v=)|youtu\.be\/)([\w-]{11})/);return m?m[1]:null}
+
+const DUPLAS = {
+  benja:{name:'Benja y Bruto',guide:'Bruto',av:'B',obj:'cartas',objOne:'carta'},
+  sofi:{name:'Sofi y Marta',guide:'Marta',av:'M',obj:'photocards',objOne:'photocard'}
+};
+const RANKS=['Novato/a de órbita','Piloto','Comandante','Leyenda de Moneyverse'];
+/* Cada dupla tiene su propio mundo de planetas */
+const WORLDS={};
+WORLDS.benja=[
+ {id:1,ch:'nd',name:'Necesidades vs. Deseos',tag:'¿Lo necesitas o solo lo quieres?',c1:'#ffe08a',c2:'#ff8a3d',glow:'rgba(255,138,61,.55)',
+  intro:{benja:'Benja tiene una lista de “cosas urgentes”. Pero Bruto le hace la pregunta que lo cambia todo: ¿cuáles necesitas de verdad y cuáles solo te tientan? Mira el video y aprende a separar lo que necesitas de lo que se te antoja.',
+         sofi:'Sofi jura que necesita el álbum nuevo, el lightstick y las photocards edición limitada. Marta le pide parar un segundo: ¿qué de eso es necesario y qué es puro deseo? Mira el video y aprende a decidir antes de que el antojo decida por ti.'},
+  hook:{benja:['Benja','Necesito el sobre épico. Bueno… ¿lo necesito?'],sofi:['Sofi','Necesito esas photocards. Es urgente. ¿O no?']},
+  talk:'¿Qué fue lo último que compraste? ¿Era algo que necesitabas o algo que querías? ¿Cómo lo supiste?'},
+ {id:2,ch:2,name:'Inflación',tag:'Mismas lucas, menos cosas.',c1:'#ffb3ec',c2:'#8a3ffc',glow:'rgba(224,75,240,.55)',
+  intro:{benja:'Benja juntó treinta lucas para el sobre épico y, cuando por fin llega a la tienda, cuesta el doble. Su plata sigue ahí, pero ya no alcanza. ¿Quién le robó el poder a sus lucas? Mira el video y descubre qué es la inflación y cómo te afecta.',
+         sofi:'Sofi ahorró un año entero para comprarse lo que más quería y ahora no le alcanza. No gastó nada… ¿entonces qué pasó? Mira el video y descubre cómo la inflación hace que la misma plata compre menos cosas.'},
+  hook:{benja:['Benja','Treinta lucas ahorradas y ahora el sobre épico vale el doble.'],sofi:['Sofi','Guardé veinte lucas un año entero para comprarlas y ahora no me alcanza.']},
+  talk:'¿Qué cosa que compras seguido cuesta más que hace un año? ¿Cuánto más?'},
+ {id:3,ch:3,name:'De dónde sale la plata',tag:'Sueldo, regalos, préstamos: no todo es lo que parece.',c1:'#9ff6ff',c2:'#2d6bff',glow:'rgba(45,226,230,.55)',
+  intro:{benja:'Benja necesita plata para el sobre épico y no tiene idea de dónde sacarla. ¿Trabajar? ¿Pedir prestado? ¿Esperar el cumpleaños? Bruto le muestra que la plata siempre viene de algún lado, y que algunas fuentes salen carísimas. Mira el video y elige mejor que Benja.',
+         sofi:'Sofi necesita más plata, y la necesita ya. Marta le explica de dónde sale realmente: un sueldo, un regalo, un préstamo… y que no todo es lo que parece. Mira el video y descubre cuál conviene y cuál te puede salir caro.'},
+  hook:{benja:['Benja','¿Y de dónde saco plata para el sobre épico? Bruto, ven po’, ayúdame.'],sofi:['Sofi','¡Y de dónde voy a sacar más plata! Mamá, qué hago.']},
+  talk:'¿Cuál de las fuentes de plata te parece más segura? ¿Y cuál la más cara?'},
+ {id:4,ch:4,name:'Con qué pagar',tag:'Débito, crédito y tarjeta digital.',c1:'#d0bfff',c2:'#5a3df0',glow:'rgba(138,63,252,.6)',
+  intro:{benja:'Benja cree que descubrió un glitch en el sistema: la tarjeta de crédito, plata infinita. Bruto no está tan convencido. ¿Débito, crédito o tarjeta digital: de quién es la plata en cada caso? Mira el video antes de pasar la tarjeta.',
+         sofi:'Sofi encontró el truco perfecto: con tarjeta de crédito, el merch le sale “gratis”. Marta tiene una mala noticia. Mira el video y descubre la diferencia entre pagar con tu plata y pagar con plata prestada.'},
+  hook:{benja:['Benja','Descubrí un glitch: la tarjeta de crédito. Plata infinita.'],sofi:['Sofi','Descubrí un truco: con tarjeta de crédito, el merch me sale gratis.']},
+  talk:'¿Qué diferencia hay entre pagar con débito y con crédito? ¿De quién es la plata en cada caso?'},
+ {id:5,ch:'ae',name:'Apuestas y estafas',tag:'Plata fácil suena bien. Mira cómo termina.',c1:'#ff9aa8',c2:'#7a1fa2',glow:'rgba(255,107,139,.5)',
+  intro:{benja:'Benja está seguro: si apuesta diez lucas, puede ganar cincuenta. Y justo le llega un mensaje con un premio “solo para él”. Suena fácil, ¿no? Mira el video y descubre por qué la casa casi siempre gana y cómo reconocer una estafa antes de caer.',
+         sofi:'Sofi quiere ir al concierto y una apuesta parece el atajo perfecto. Después le llega una oferta de entradas demasiado buena para ser verdad. Mira el video y aprende a detectar las trampas de la plata fácil.'},
+  hook:{benja:['Benja','Si apuesto diez lucas por él, puedo ganar cincuenta.'],sofi:['Sofi','Si apuesto diez lucas y gano, puedo comprar las entradas para el concierto.']},
+  talk:'¿Por qué una plataforma de apuestas siempre tiene ventaja? Si te llega un premio que no pediste, ¿qué haces y a quién le cuentas?'}
+];
+WORLDS.sofi=[
+ {id:1,ch:'nd',name:'Necesidades vs. Deseos',tag:'¿Lo necesitas o solo lo quieres?',c1:'#ffe08a',c2:'#ff8a3d',glow:'rgba(255,138,61,.55)',
+  intro:{sofi:'Sofi jura que necesita el álbum nuevo, el lightstick y las photocards edición limitada. Marta le pide parar un segundo: ¿qué de eso es necesario y qué es puro deseo? Mira el video y aprende a decidir antes de que el antojo decida por ti.'},
+  hook:{sofi:['Sofi','Necesito esas photocards. Es urgente. ¿O no?']},
+  talk:'¿Qué fue lo último que compraste? ¿Era algo que necesitabas o algo que querías? ¿Cómo lo supiste?'},
+ {id:2,ch:6,name:'Tasas de interés',tag:'La plata puede trabajar a tu favor o en tu contra.',c1:'#ffd45e',c2:'#e0446b',glow:'rgba(255,183,3,.5)',
+  intro:{sofi:'¿$40.000 al contado o $48.000 en cuotas? Sofi cree que las cuotas son un regalo, pero Marta le muestra la letra chica: la tasa de interés. Mira el video y descubre cómo el interés puede hacer crecer tus ahorros… o tus deudas.'},
+  hook:{sofi:['Sofi','Pagar al contado $40.000 o financiar por $48.000. ¿Cuál conviene?']},
+  talk:'Si te ofrecen comprar en cuotas, ¿cómo averiguas cuánto vas a pagar en total?'},
+ {id:3,ch:3,name:'De dónde sale la plata',tag:'Sueldo, regalos, préstamos: no todo es lo que parece.',c1:'#9ff6ff',c2:'#2d6bff',glow:'rgba(45,226,230,.55)',
+  intro:{sofi:'Sofi necesita más plata, y la necesita ya. Marta le explica de dónde sale realmente: un sueldo, un regalo, un préstamo… y que no todo es lo que parece. Mira el video y descubre cuál conviene y cuál te puede salir caro.'},
+  hook:{sofi:['Sofi','¡Y de dónde voy a sacar más plata! Mamá, qué hago.']},
+  talk:'¿Cuál de las fuentes de plata te parece más segura? ¿Y cuál la más cara?'},
+ {id:4,ch:'ae',name:'Apuestas y estafas',tag:'Plata fácil suena bien. Mira cómo termina.',c1:'#ff9aa8',c2:'#7a1fa2',glow:'rgba(255,107,139,.5)',
+  intro:{sofi:'Sofi quiere ir al concierto y una apuesta parece el atajo perfecto. Después le llega una oferta de entradas demasiado buena para ser verdad. Mira el video y aprende a detectar las trampas de la plata fácil.'},
+  hook:{sofi:['Sofi','Si apuesto diez lucas y gano, puedo comprar las entradas para el concierto.']},
+  talk:'¿Por qué una plataforma de apuestas siempre tiene ventaja? Si te llega un premio que no pediste, ¿qué haces y a quién le cuentas?'}
+];
+const PL=()=>WORLDS[S.dupla||'benja'];
+
+/* ============ Estado ============ */
+const KEY='moneyverse-v3';
+let S={dupla:null,done:{},review:false,cards:{},spent:{}};
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const $=s=>document.querySelector(s);
+const clp=n=>'$'+Math.round(n).toLocaleString('es-CL');
+const DN=()=>{const k=S.dupla||'benja';if(!S.done[k]||typeof S.done[k]!=='object')S.done[k]={};return S.done[k]};
+const earnedC=()=>Object.values(DN()).reduce((a,b)=>a+b,0);
+const coins=()=>{if(!S.spent||typeof S.spent!=='object')S.spent={};return Math.max(0,earnedC()-(S.spent[S.dupla||'benja']||0))};
+/* ============ Coleccionables para canjear: cartas (Benja y Bruto) y photocards (Sofi, Marta y Cholito) ============ */
+const PC_MIN=50;
+/* Photocards para canjear, de menor a mayor precio.
+   Para usar una imagen propia: súbela junto al index.html y pon su nombre en file (ej. file:'pc-benja-1.webp').
+   Sin file, se usa un recorte de las imágenes de las duplas (img + crop: x, y, ancho, alto). */
+const PCS=[
+ {id:'benja-neon',     name:'Benja: Cartas Estelares Neón',          cost:50, kind:'carta',file:'pc-benja-neon.webp'},
+ {id:'cholito-alegre', name:'Cholito, el Perrito Alegre',            cost:60, kind:'photocard',file:'pc-cholito-alegre.webp'},
+ {id:'sofi-neon',      name:'Sofi: Sonrisa y neón brillante',        cost:70, kind:'photocard',file:'pc-sofi-neon.webp'},
+ {id:'benja-mentor',   name:'Benja y el mentor estelar',             cost:80, kind:'carta',file:'pc-benja-mentor.webp'},
+ {id:'marta-retrato',  name:'Retrato encantador de Marta',           cost:90, kind:'photocard',file:'pc-marta-retrato.webp'},
+ {id:'bruto-cartas',   name:'Bruto y sus cartas mágicas',            cost:100,kind:'carta',file:'pc-bruto-cartas.webp'},
+ {id:'cholito-pelota', name:'Cholito y su pelota brillante',         cost:110,kind:'photocard',file:'pc-cholito-pelota.webp'},
+ {id:'bruto-guardian', name:'Bruto, Guardián de los Cielos Cósmicos',cost:120,kind:'carta',file:'pc-bruto-guardian.webp'}
+].sort((a,b)=>a.cost-b.cost);
+function pcStyle(x){
+  if(x.file)return `background-image:url(${x.file});background-size:cover;background-position:center`;
+  const [cx,cy,cw,ch]=x.crop,iw=800,ih=x.img==='duo-sofi.webp'?445:443;
+  return `background-image:url(${x.img});background-size:${(iw/cw*100).toFixed(2)}% auto;background-repeat:no-repeat;background-position:${(cx/(iw-cw)*100).toFixed(2)}% ${(cy/(ih-ch)*100).toFixed(2)}%`;
+}
+function downloadPc(x){
+  const name='moneyverse-'+(x.kind||'carta')+'-'+x.id+'.png';
+  const im=new Image();im.onload=()=>{
+    if(x.file){const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);
+      c.toBlob(bl=>{const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=name;document.body.appendChild(a);a.click();
+        setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)},'image/png');return}
+    const W=660,H=990,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+    {const [cx,cy,cw,ch]=x.crop;g.drawImage(im,cx,cy,cw,ch,0,0,W,H)}
+    const gr=g.createLinearGradient(0,H-220,0,H);gr.addColorStop(0,'rgba(5,6,26,0)');gr.addColorStop(1,'rgba(5,6,26,.9)');g.fillStyle=gr;g.fillRect(0,H-220,W,220);
+    g.fillStyle='#fff';g.textAlign='center';g.font='64px "Lilita One", sans-serif';g.fillText(x.name,W/2,H-90);
+    g.font='700 26px "Plus Jakarta Sans", sans-serif';g.fillStyle='#ffd45e';g.fillText('Moneyverse',W/2,H-44);
+    g.strokeStyle='#ffb703';g.lineWidth=14;g.strokeRect(7,7,W-14,H-14);
+    c.toBlob(bl=>{const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=name;document.body.appendChild(a);a.click();
+      setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)},'image/png');
+  };
+  im.onerror=()=>toast('No se pudo descargar. Intenta de nuevo.');
+  im.src=x.file||x.img;
+}
+function renderShop(){
+  if(!S.cards||typeof S.cards!=='object')S.cards={};
+  const c=coins(),own=PCS.filter(x=>S.cards[x.id]).length,next=PCS.find(x=>!S.cards[x.id]);
+  $('#shop-msg').textContent=!S.dupla?'Elige tu dupla y junta monedas en los planetas. Las cartas y photocards parten en '+PC_MIN+' monedas.'
+    :!next?'¡Completaste la colección! Tienes todas las cartas y photocards de Moneyverse.'
+    :c>=next.cost?'Tienes '+c+' monedas. Elige qué quieres canjear.'
+    :'Tienes '+c+' monedas. Te faltan '+(next.cost-c)+' para '+(next.kind==='photocard'?'la photocard':'la carta')+' “'+next.name+'”.';
+  $('#pcs').innerHTML=PCS.map(x=>{const o=!!S.cards[x.id];
+    return `<div class="pc ${o?'owned':'locked'}"><div class="pc-art" role="img" aria-label="${x.kind==='photocard'?'Photocard':'Carta'}: ${x.name}" style="${pcStyle(x)}"></div><span class="pc-name">${x.name}</span>
+      ${o?`<span class="own">¡Es tuya!</span><button class="btn ghost" type="button" data-dl="${x.id}">Descargar</button>`
+         :`<button class="btn gold" type="button" data-pc="${x.id}" ${c>=x.cost&&S.dupla?'':'disabled'}>Canjear · ${x.cost}</button>`}</div>`}).join('');
+  $('#pcs').querySelectorAll('[data-pc]').forEach(b=>b.addEventListener('click',()=>{
+    const x=PCS.find(y=>y.id===b.dataset.pc);if(coins()<x.cost)return;const k=S.dupla||'benja';
+    S.spent[k]=(S.spent[k]||0)+x.cost;S.cards[x.id]=true;save();render();burst();SFX.win();
+    toast('¡Canjeaste “'+x.name+'”! Ya la puedes descargar.')}));
+  $('#pcs').querySelectorAll('[data-dl]').forEach(b=>b.addEventListener('click',()=>downloadPc(PCS.find(y=>y.id===b.dataset.dl))));
+}
+const nDone=()=>Object.keys(DN()).length;
+const rankOf=n=>n>=PL().length?3:n>=3?2:n>=1?1:0;
+const isOpen=p=>S.review||p.id===1||DN()[p.id-1]!==undefined;
+const el=(h)=>{const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstElementChild};
+
+/* ============ Render principal ============ */
+function render(){
+  $('#hud-coins').textContent=coins();
+  $('#hud-rank').textContent=RANKS[rankOf(nDone())];
+  {const o=S.dupla?DUPLAS[S.dupla].obj:'cartas o photocards';
+   $('#hud-rank').title='Junta monedas en cada planeta: desde '+PC_MIN+' monedas canjeas cartas y photocards de tus personajes favoritos.'}
+  renderShop();
+  $('#hud-dupla').textContent=S.dupla?DUPLAS[S.dupla].name:'Elige dupla';
+  document.querySelectorAll('.duo-card').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.dupla===S.dupla)));
+  $('#map-title').textContent=S.dupla?'El mundo de '+DUPLAS[S.dupla].name:'Tu ruta por Moneyverse';
+  const route=$('#route');route.innerHTML='';
+  PL().forEach(p=>{
+    const open=isOpen(p),done=DN()[p.id]!==undefined;
+    const st=done?'done':open?'ready':'locked';
+    const stateTxt=done?'Dominado':open?'Explorar':'Bloqueado';
+    const lock='<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2.5" fill="rgba(0,0,0,.35)"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+    const check='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#04281a" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+    const n=el(`<div class="stop ${st}">
+      <div class="txt"><div class="name">${p.name}</div><div class="tag">${p.tag}</div><span class="state">${stateTxt}</span></div>
+      <button class="orb-btn" type="button" aria-label="${p.name}: ${stateTxt}" ${open?'':'aria-disabled="true"'}>
+        <span class="orb" style="--c1:${p.c1};--c2:${p.c2};--glow:${p.glow}"><span class="orb-num">${open?p.id:''}</span>${open?'':'<span class="badge-lock">'+lock+'</span>'}</span>
+        ${done?'<span class="badge-done">'+check+'</span>':''}
+      </button></div>`);
+    n.querySelector('.orb-btn').addEventListener('click',()=>{
+      if(!open){toast('Primero pasa el reto del planeta anterior.');return}
+      if(!S.dupla){location.hash='dupla';toast('Elige con quién viajas.');return}
+      openPlanet(p);
+    });
+    const ob=n.querySelector('.orb-btn');
+    n.addEventListener('pointerenter',()=>{});
+    ob.addEventListener('pointermove',e=>{const r=ob.getBoundingClientRect();
+      ob.style.setProperty('--mx',((e.clientX-r.left-r.width/2)/r.width*12).toFixed(1)+'px');
+      ob.style.setProperty('--my',((e.clientY-r.top-r.height/2)/r.height*12).toFixed(1)+'px')});
+    ob.addEventListener('pointerleave',()=>{ob.style.removeProperty('--mx');ob.style.removeProperty('--my')});
+    route.appendChild(n);
+  });
+  // pasaporte
+  const nd=nDone();
+  $('#pass-rank').textContent=RANKS[rankOf(nd)];
+  $('#pass-coins').textContent=coins();
+  $('#pass-bar').style.width=(nd/PL().length*100)+'%';
+  $('#stamps').innerHTML=PL().map(p=>DN()[p.id]!==undefined
+    ?`<div class="stamp on" style="--c1:${p.c1};--c2:${p.c2};--glow:${p.glow}">${p.name}</div>`
+    :`<div class="stamp">${p.id}</div>`).join('');
+  const fin=$('#pass-final');
+  if(nd===PL().length){fin.hidden=false;fin.innerHTML='Recorriste todo Moneyverse. Sigue con los videos completos en el <a href="https://www.youtube.com/@moneyverse_cl" target="_blank" rel="noopener">canal de YouTube</a>.'}else fin.hidden=true;
+}
+function toast(msg){
+  document.querySelectorAll('.toast').forEach(t=>t.remove());
+  const t=el(`<div class="toast" role="status" style="position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:300;background:var(--panel-2);border:1px solid var(--cyan);color:var(--pearl);padding:12px 18px;border-radius:14px;font-weight:700;max-width:90vw;text-align:center">${msg}</div>`);
+  document.body.appendChild(t);setTimeout(()=>t.remove(),2800);
+}
+document.querySelectorAll('.duo-card').forEach(b=>b.addEventListener('click',()=>{
+  S.dupla=b.dataset.dupla;save();render();
+  toast('Viajas con '+DUPLAS[S.dupla].name+'. Junta monedas: al final las cambias por cartas y photocards de tus personajes favoritos.');
+  setTimeout(()=>$('#mapa').scrollIntoView({behavior:'smooth'}),350);
+}));
+$('#hud-dupla').addEventListener('click',()=>$('#dupla').scrollIntoView({behavior:'smooth'}));
+$('#hud-rank').addEventListener('click',()=>{const o=S.dupla?DUPLAS[S.dupla].obj:'cartas o photocards';
+  toast('Junta monedas en cada planeta y cámbialas por cartas y photocards de tus personajes favoritos. Parten en '+PC_MIN+' monedas.');
+  if(document.body.classList.contains('v-profes'))return;$('#pasaporte').scrollIntoView({behavior:'smooth'})});
+$('#review').addEventListener('click',()=>{S.review=!S.review;save();render();toast(S.review?'Modo revisión activado.':'Modo revisión desactivado.')});
+$('#reset').addEventListener('click',()=>{S={dupla:null,done:{},review:false,cards:{},spent:{}};save();render();toast('Progreso borrado.')});
+$('#talk').innerHTML=Object.keys(WORLDS).map(k=>`<h4 style="margin:18px 0 8px">Mundo de ${DUPLAS[k].name}</h4>`+WORLDS[k].map(p=>`<details class="q"><summary>Planeta ${p.id} · ${p.name}</summary><p>${p.talk}</p></details>`).join('')).join('');
+
+/* ============ Hoja de misión ============ */
+let cur=null,lastFocus=null;
+function openPlanet(p){
+  cur={p,pts:0,watched:false};lastFocus=document.activeElement;
+  const d=DUPLAS[S.dupla],key=S.dupla+'-'+p.id;
+  const sh=$('#sheet');sh.style.setProperty('--glow2',p.glow);
+  $('#sheet-title').textContent='Planeta '+p.id+' · '+p.name;
+  const scr=$('#screen');scr.innerHTML='';
+  const src=VIDEOS[key];
+  const yt=src&&ytId(src);
+  if(yt){
+    const f=document.createElement('iframe');
+    f.src='https://www.youtube.com/embed/'+yt+'?rel=0&playsinline=1&modestbranding=1'+(location.origin.startsWith('http')?'&origin='+encodeURIComponent(location.origin):'');
+    f.title='Video del planeta '+p.id+' · '+p.name;
+    f.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+    f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';
+    scr.appendChild(f);Music.duck(true);
+  }else if(src){
+    const v=document.createElement('video');v.src=src;v.controls=true;v.playsInline=true;v.preload='metadata';
+    v.addEventListener('ended',()=>{Music.duck(false);unlock()});v.addEventListener('play',()=>Music.duck(true));v.addEventListener('pause',()=>Music.duck(false));
+    scr.appendChild(v);
+  }else{
+    const h=p.hook[S.dupla];
+    scr.appendChild(el(`<div class="ph-empty" style="--c1:${p.c1};--c2:${p.c2}">
+      <span class="soon">Video del planeta ${p.id}</span>
+      <div class="bubble"><small>${h[0]}</small>“${h[1]}”</div>
+      <div class="hint">Acá va el video de ${d.name}. Mientras tanto, sigue al reto.</div></div>`));
+  }
+  const t=$('#task');
+  t.innerHTML=`<div class="stepper"><span class="on" id="st1">1 · Mira</span><span id="st2">2 · Reto</span><span id="st3">3 · Premio</span></div>
+    <h3>${p.name}</h3><p class="muted" style="margin-bottom:14px">${p.tag}</p>
+    <p class="intro">${p.intro[S.dupla]}</p>
+    <div class="card" id="watch"><p><b>Mira el video de ${d.name}</b> y después acepta el reto.</p>
+    <div class="row"><button class="btn" id="go" type="button">Aceptar el reto</button></div></div>
+    <div id="challenge"></div>`;
+  $('#go').addEventListener('click',unlock);
+  sh.hidden=false;sh.scrollTop=0;document.body.style.overflow='hidden';
+  $('#sheet-x').focus();
+}
+function closeSheet(){
+  $('#sheet').hidden=true;document.body.style.overflow='';
+  const v=$('#screen video');if(v)v.pause();Music.duck(false);
+  $('#screen').innerHTML='';cur=null;render();
+  if(lastFocus&&lastFocus.focus)lastFocus.focus();
+}
+$('#sheet-x').addEventListener('click',closeSheet);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)closeSheet()});
+function setStep(n){
+  [1,2,3].forEach(i=>{const s=$('#st'+i);if(!s)return;s.className=i<n?'ok':i===n?'on':''});
+}
+function unlock(){
+  if(!cur||cur.watched)return;cur.watched=true;
+  $('#watch').hidden=true;setStep(2);
+  const ctx=makeCtx();
+  CHALLENGES[cur.p.ch](ctx,$('#challenge'));
+  const ch=$('#challenge');ch.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function makeCtx(){
+  const d=DUPLAS[S.dupla];
+  return {d,obj:d.obj,one:d.objOne,
+    add(n){cur.pts+=n},
+    say(html){return `<div class="say"><div class="av">${d.av}</div><p><b>${d.guide}:</b> ${html}</p></div>`},
+    finish(){finishPlanet()}};
+}
+function finishPlanet(){
+  const p=cur.p,earned=cur.pts+30,prev=DN()[p.id];
+  DN()[p.id]=Math.max(prev||0,earned);save();setStep(4);
+  const nd=nDone(),last=p.id===PL().length;
+  const ch=$('#challenge');
+  ch.innerHTML=`<div class="card reward">
+    <div class="stamp on" style="--c1:${p.c1};--c2:${p.c2};--glow:${p.glow}">${p.name}</div>
+    <h3>Planeta dominado</h3>
+    <p class="row" style="justify-content:center"><span class="coin"></span><b style="font-size:1.3rem">+${earned} monedas</b></p>
+    <p class="muted">${prev!==undefined?'Ya lo habías dominado: guardamos tu mejor puntaje.':'Ya puedes entrar al siguiente planeta.'}</p>
+    <div class="row" style="justify-content:center">
+      ${last?'':`<button class="btn gold" id="next" type="button">Siguiente planeta</button>`}
+      <button class="btn ghost" id="back" type="button">Volver al mapa</button></div></div>`;
+  $('#hud-coins').textContent=coins();
+  burst();SFX.win();
+  const nx=$('#next');if(nx)nx.addEventListener('click',()=>{const np=PL()[p.id];closeSheet();openPlanet(np)});
+  $('#back').addEventListener('click',()=>{closeSheet();$('#mapa').scrollIntoView({behavior:'smooth'})});
+  $('#sheet').scrollTo({top:0,behavior:'smooth'});
+}
+function burst(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const c=document.createElement('canvas');c.className='confetti';c.width=innerWidth;c.height=innerHeight;document.body.appendChild(c);
+  const g=c.getContext('2d'),cols=['#2de2e6','#e04bf0','#ffb703','#8a3ffc','#fff'];
+  const ps=Array.from({length:90},()=>({x:innerWidth/2,y:innerHeight*.35,vx:(Math.random()-.5)*14,vy:-Math.random()*13-3,s:4+Math.random()*6,c:cols[Math.random()*5|0],r:Math.random()*6}));
+  let f=0;(function tick(){g.clearRect(0,0,c.width,c.height);
+    ps.forEach(q=>{q.x+=q.vx;q.y+=q.vy;q.vy+=.35;q.r+=.2;g.fillStyle=q.c;g.save();g.translate(q.x,q.y);g.rotate(q.r);g.fillRect(-q.s/2,-q.s/2,q.s,q.s*.6);g.restore()});
+    if(++f<110)requestAnimationFrame(tick);else c.remove()})();
+}
+
+/* ============ Motor de quiz ============ */
+function quiz(ctx,host,qs,done){
+  let i=0;
+  (function show(){
+    const q=qs[i];let tries=0;
+    host.innerHTML=`<div class="card"><div class="progress">Pregunta ${i+1} de ${qs.length}</div>
+      <p style="font-size:1.12rem;font-weight:700">${typeof q.q==='function'?q.q(ctx):q.q}</p>
+      <div class="opts">${q.o.map((o,k)=>`<button class="opt" type="button" data-k="${k}">${typeof o[0]==='function'?o[0](ctx):o[0]}</button>`).join('')}</div>
+      <div class="fb" id="fb" aria-live="polite"></div><div id="why"></div><div class="row" id="nx"></div></div>`;
+    host.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{
+      const k=+b.dataset.k,ok=q.o[k][1];
+      if(ok){
+        if(tries===0)ctx.add(5);
+        host.querySelectorAll('.opt').forEach(x=>x.disabled=true);b.classList.add('ok');
+        $('#fb').className='fb ok';$('#fb').textContent=tries===0?'¡Eso! +5':'¡Ahora sí!';
+        $('#why').innerHTML=ctx.say(typeof q.why==='function'?q.why(ctx):q.why);
+        const nb=el(`<button class="btn" type="button">${i<qs.length-1?'Siguiente':'Seguir'}</button>`);
+        nb.addEventListener('click',()=>{i++;i<qs.length?show():done()});$('#nx').appendChild(nb);nb.focus();
+      }else{tries++;b.classList.add('bad');b.disabled=true;$('#fb').className='fb bad';$('#fb').textContent='Casi. Mira de nuevo y prueba otra.'}
+    }));
+  })();
+}
+
+/* ============ Retos por planeta ============ */
+const CHALLENGES={
+nd(ctx,h){
+  quiz(ctx,h,[
+    {q:'¿Cuál de estas es una necesidad?',
+     o:[['Comida para la semana',true],[c=>c.d.name.startsWith('Sofi')?'Una photocard edición limitada':'Un sobre épico de cartas',false],['Las zapatillas de moda',false]],
+     why:'Una necesidad es algo que te hace falta para vivir bien: comer, abrigarte, moverte, estudiar. Lo demás puede ser muy bacán, pero es un deseo.'},
+    {q:c=>`${c.d.name.split(' ')[0]} quiere ${c.obj} nuevas y le quedan pocas lucas. ¿Qué conviene hacer primero?`,
+     o:[['Cubrir lo necesario y después ver si alcanza para el deseo',true],['Comprar el deseo y ver qué pasa',false],['Pedir prestado para tener todo',false]],
+     why:'Primero lo necesario. Si después sobra, puedes darte un gusto o ahorrar para él. Así el antojo no te deja sin lo importante.'},
+    {q:'Te dan muchas ganas de comprar algo que viste recién. ¿Qué truco ayuda a decidir?',
+     o:[['Esperar unos días y ver si lo sigues queriendo',true],['Comprarlo antes de que se acabe',false],['Comprarlo porque todos lo tienen',false]],
+     why:'Si después de unos días todavía lo quieres y te alcanza, adelante. Muchas veces el antojo se pasa solo.'}
+  ],()=>ctx.finish());
+},
+ae(ctx,h){
+  CHALLENGES[7](Object.assign({},ctx,{finish(){CHALLENGES[5](ctx,h);h.scrollIntoView({behavior:'smooth',block:'start'})}}),h);
+},
+1(ctx,h){
+  quiz(ctx,h,[
+    {q:c=>`${c.d.name.split(' ')[0]} quiere pagar con ${c.obj}: “valen más que la plata”. ¿Cuál es el problema?`,
+     o:[['Que no todos las aceptan ni les ponen el mismo valor',true],['Que son muy chiquititas',false],['Que son muy caras',false]],
+     why:c=>`Para ser plata, algo tiene que ser aceptado y reconocido por todos, tener unidades iguales, dividirse en montos chicos, ser fácil de llevar y no echarse a perder. Las ${c.obj} fallan en casi todo.`},
+    {q:'¿Cuál de estas NO es una función de la plata?',
+     o:[['Medio de pago',false],['Unidad de cuenta: poner precios',false],['Depósito de valor: guardar para después',false],['Ser coleccionable',true]],
+     why:'La plata sirve para pagar, para ponerle precio a las cosas y para guardar valor. Que sea linda de coleccionar no la hace plata.'}
+  ],()=>ctx.finish());
+},
+2(ctx,h){
+  const price=10000,saved=20000;
+  h.innerHTML=`<div class="card"><div class="progress">Simulador</div>
+    <p>Tienes <b>${clp(saved)}</b> ahorradas. Hoy una ${ctx.one} cuesta <b>${clp(price)}</b>. Sube la inflación hasta <b>50%</b> y mira qué pasa.</p>
+    <div class="slider"><label for="inf">Inflación <output id="info">0%</output></label><input id="inf" type="range" min="0" max="100" step="5" value="0"></div>
+    <div class="shelf" id="shelf" aria-hidden="true"></div>
+    <div><div class="muted" style="font-weight:700">Con tus ${clp(saved)} puedes llevar</div><div class="big" id="cnt">2 ${ctx.obj}</div><div class="muted" id="np" style="margin-top:6px">Precio actual: ${clp(price)}</div></div>
+    <div id="why"></div><div class="row" id="nx"></div></div>`;
+  let reached=false;
+  const upd=()=>{
+    const v=+$('#inf').value,np=price*(1+v/100),n=Math.floor(saved/np+1e-9);
+    $('#info').textContent=v+'%';$('#np').textContent='Precio actual: '+clp(np);
+    $('#cnt').textContent=n+' '+(n===1?ctx.one:ctx.obj);
+    $('#shelf').innerHTML=Array.from({length:n},()=>`<div class="mini ${S.dupla==='sofi'?'s':''}">$</div>`).join('');
+    if(v>=50&&!reached){reached=true;ctx.add(10);
+      $('#why').innerHTML=ctx.say('Tienes la misma plata, pero te alcanza para menos. Eso es perder poder de compra. Ojo: la inflación es cuando suben los precios de casi todo, no solo de lo que se puso de moda.');
+      const b=el('<button class="btn" type="button">Seguir</button>');b.addEventListener('click',next);$('#nx').appendChild(b)}
+  };
+  $('#inf').addEventListener('input',upd);upd();
+  function next(){quiz(ctx,h,[{q:c=>`Solo subieron las ${c.obj} de un grupo que se hizo viral. ¿Eso es inflación?`,
+    o:[['Sí, todo lo que sube es inflación',false],['No: inflación es cuando suben los precios en general',true]],
+    why:'Cuando sube una sola cosa por moda o por boom, es otra cosa. La inflación sube los precios de casi todos los productos, y sigue en el tiempo.'}],()=>ctx.finish())}
+},
+3(ctx,h){
+  const items=[
+    ['Sueldo','Tu trabajo hecho plata. Si eres menor, necesitas permiso de tu tutor.',0],
+    ['Regalo','Llega sin trabajar, pero no puedes contar con él.',0],
+    ['Préstamo','Te prestan hoy, devuelves mañana, y a veces con extra: intereses.',1],
+    ['Avance en efectivo','Sacar plata con la tarjeta de crédito. Sale carísimo.',1],
+    ['Sobregiro o cupo de la tarjeta','No es tu plata: es deuda con fecha de pago.',1],
+    ['Inversión','Puede crecer o perder. Nada asegurado.',2]];
+  const cats=['Plata mía','Plata prestada','Plata en riesgo'];
+  let i=0;
+  (function show(){
+    const it=items[i];let tries=0;
+    h.innerHTML=`<div class="card"><div class="progress">Carta ${i+1} de ${items.length} · ¿Dónde va?</div>
+      <div class="sortcard"><b>${it[0]}</b></div>
+      <div class="three">${cats.map((c,k)=>`<button class="opt" type="button" data-k="${k}" style="text-align:center">${c}</button>`).join('')}</div>
+      <div class="fb" id="fb" aria-live="polite"></div><div id="why"></div><div class="row" id="nx"></div></div>`;
+    h.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{
+      const k=+b.dataset.k;
+      if(k===it[2]){if(tries===0)ctx.add(3);
+        h.querySelectorAll('.opt').forEach(x=>x.disabled=true);b.classList.add('ok');
+        $('#fb').className='fb ok';$('#fb').textContent=tries===0?'¡Eso! +3':'¡Ahora sí!';
+        $('#why').innerHTML=ctx.say(it[1]);
+        const nb=el(`<button class="btn" type="button">${i<items.length-1?'Siguiente':'Seguir'}</button>`);
+        nb.addEventListener('click',()=>{i++;i<items.length?show():ctx.finish()});$('#nx').appendChild(nb);nb.focus();
+      }else{tries++;b.classList.add('bad');b.disabled=true;$('#fb').className='fb bad';$('#fb').textContent='Casi. Piensa de quién es esa plata.'}
+    }));
+  })();
+},
+4(ctx,h){
+  quiz(ctx,h,[
+    {q:'Tienes plata en tu cuenta y quieres pagar solo con lo que hay ahí. ¿Qué usas?',
+     o:[['Tarjeta de débito',true],['Tarjeta de crédito',false],['Avance en efectivo',false]],
+     why:'El débito paga con la plata que ya tienes en tu cuenta, y solo si hay fondos. El crédito es plata del banco, con intereses si no la devuelves a tiempo.'},
+    {q:'Compras online y quieres poder bloquear la tarjeta al tiro si pasa algo raro. ¿Qué te conviene?',
+     o:[['Una tarjeta digital en la app',true],['Mandarle una foto de la tarjeta a un amigo',false],['Anotar la clave en un papelito pegado al celular',false]],
+     why:'La tarjeta digital vive en la app, no tiene plástico y puedes bloquearla cuando quieras.'},
+    {q:'Alguien que no conoces te escribe y te pide los datos de tu tarjeta para “ayudarte”. ¿Qué haces?',
+     o:[['Se los paso si tiene buena onda',false],['Nunca los comparto, ni con quien conozco',true],['Le paso solo la mitad',false]],
+     why:'Tus claves y los datos de tu tarjeta no se comparten con nadie. Ni con tu mejor amigo. Ni con el perro.'}
+  ],()=>ctx.finish());
+},
+5(ctx,h){
+  const segs=[['Hola, te escribimos de Soporte.',0],['¡Ganaste una entrada gratis!',1],['Para recibirla, confirma tu clave y los datos de tu tarjeta',1],['en bit.ly/gana-entrada',1],['Responde este mensaje.',0],['Solo hoy, quedan 2 cupos.',1]];
+  const sel=new Set();
+  h.innerHTML=`<div class="card"><div class="progress">Misión alerta</div>
+    <p>Te llega este mensaje. Toca las partes que te hacen sospechar y revisa. Hay <b>4 señales de estafa</b>.</p>
+    <div class="msg" id="msg">${segs.map((s,k)=>`<button class="seg" type="button" data-k="${k}" aria-pressed="false">${s[0]}</button>`).join(' ')}</div>
+    <div class="fb" id="fb" aria-live="polite"></div><div id="why"></div>
+    <div class="row"><button class="btn" id="chk" type="button">Revisar</button></div></div>`;
+  h.querySelectorAll('.seg').forEach(b=>b.addEventListener('click',()=>{
+    const k=+b.dataset.k;if(sel.has(k)){sel.delete(k);b.setAttribute('aria-pressed','false')}else{sel.add(k);b.setAttribute('aria-pressed','true')}
+  }));
+  let first=true;
+  $('#chk').addEventListener('click',()=>{
+    let wrong=0,miss=0;
+    h.querySelectorAll('.seg').forEach(b=>{const k=+b.dataset.k;b.classList.remove('hit','miss');
+      if(sel.has(k)&&segs[k][1])b.classList.add('hit');
+      if(sel.has(k)&&!segs[k][1])wrong++;
+      if(!sel.has(k)&&segs[k][1])miss++});
+    if(!wrong&&!miss){
+      if(first)ctx.add(15);
+      $('#fb').className='fb ok';$('#fb').textContent=first?'¡Eso! +15':'¡Ahora sí!';
+      $('#why').innerHTML=ctx.say('Un premio que no pediste, un apuro falso, un link raro y la petición de tus claves: son las señales clásicas. Si te pasa, no respondas, bloquea y avísale a un adulto de confianza.');
+      $('#chk').textContent='Seguir';$('#chk').onclick=()=>ctx.finish();
+      const c=$('#chk').cloneNode(true);$('#chk').replaceWith(c);c.addEventListener('click',()=>ctx.finish());
+    }else{
+      first=false;$('#fb').className='fb bad';
+      $('#fb').textContent=wrong?'Hay una parte que es normal y marcaste como sospechosa.':'Te faltan señales por marcar.';
+    }
+  });
+},
+6(ctx,h){
+  h.innerHTML=`<div class="card"><div class="progress">Simulador</div>
+    <p>Tienes <b>${clp(10000)}</b>. Mira qué pasa con el tiempo si ganas interés al ahorrar o si lo pagas por una deuda.</p>
+    <div class="slider"><label for="tasa">Interés por período <output id="to">10%</output></label><input id="tasa" type="range" min="1" max="20" value="10"></div>
+    <div class="slider"><label for="per">Períodos <output id="po">5</output></label><input id="per" type="range" min="1" max="12" value="5"></div>
+    <div class="bars" id="bars" aria-hidden="true"></div>
+    <div class="legend"><span><i style="background:var(--ok)"></i>Ahorro</span><span><i style="background:var(--bad)"></i>Deuda</span></div>
+    <div class="two"><div class="stat"><small>Tu ahorro llega a</small><b id="sa" style="color:var(--ok)"></b></div><div class="stat"><small>Tu deuda llega a</small><b id="sd" style="color:var(--bad)"></b></div></div>
+    <div id="why"></div><div class="row" id="nx"></div></div>`;
+  let moved=new Set(),shown=false;
+  const upd=()=>{
+    const r=+$('#tasa').value/100,n=+$('#per').value;$('#to').textContent=(r*100)+'%';$('#po').textContent=n;
+    const final=10000*Math.pow(1+r,n);
+    // ahorro con interés compuesto, deuda con interés compuesto: misma fórmula, distinto lado del duelo
+    $('#sa').textContent=clp(final);$('#sd').textContent=clp(final);
+    const max=10000*Math.pow(1+r,n);
+    $('#bars').innerHTML=Array.from({length:n},(_,k)=>{const v=10000*Math.pow(1+r,k+1),hgt=(v/max*100).toFixed(1);return `<div><i class="g" style="height:${hgt}%"></i><i class="r" style="height:${hgt}%"></i></div>`}).join('');
+    moved.add($('#per').value);
+    if(moved.size>=3&&!shown){shown=true;ctx.add(10);
+      $('#why').innerHTML=ctx.say('Mira: es el mismo número. Si estás del lado del ahorro, el interés trabaja para ti. Si estás del lado de la deuda, trabaja en tu contra. Depende de qué lado del duelo estés.');
+      const b=el('<button class="btn" type="button">Seguir</button>');b.addEventListener('click',next);$('#nx').appendChild(b)}
+  };
+  $('#tasa').addEventListener('input',upd);$('#per').addEventListener('input',upd);upd();
+  function next(){quiz(ctx,h,[
+    {q:'Quieres algo que cuesta $40.000 al contado, o $48.000 en cuotas. ¿Qué te dice eso?',
+     o:[['Que las cuotas me hacen pagar $8.000 más',true],['Que las cuotas son gratis',false],['Que no hay diferencia',false]],
+     why:'Por eso hay que mirar la tasa, los plazos y el costo total antes de comprar. Las cuotas pueden encarecer lo que compras.'},
+    {q:'Te llegan $20.000 y te dan ganas de gastarlo todo hoy. ¿Qué es “preahorrar”?',
+     o:[['Separar una parte antes de gastar, para tu meta',true],['Esperar a que sobre plata a fin de mes',false],['Gastar todo y ahorrar mañana',false]],
+     why:'Si separas primero, tu ahorro tiene destino y no depende de que sobre plata.'}
+  ],()=>ctx.finish())}
+},
+7(ctx,h){
+  let bal=50000,spins=0,wins=0;
+  h.innerHTML=`<div class="card"><div class="progress">Simulador de riesgo</div>
+    <p>Regla del juego: apuestas <b>${clp(10000)}</b>. Si la bolita cae en el espacio verde (1 de 8), te llevas <b>${clp(50000)}</b>. Si no, pierdes lo apostado. Partes con ${clp(50000)}. Juega al menos 5 veces.</p>
+    <div class="wheel" id="wheel" aria-hidden="true">${Array.from({length:8},(_,k)=>`<i class="${k===0?'win':''}"></i>`).join('')}</div>
+    <div class="two"><div class="stat"><small>Tu plata</small><b id="bal">${clp(bal)}</b></div><div class="stat"><small>Tiradas</small><b id="sp">0</b></div></div>
+    <div class="fb" id="fb" aria-live="polite"></div>
+    <div class="row"><button class="btn" id="bet" type="button">Apostar ${clp(10000)}</button><button class="btn ghost" id="sim" type="button">Simular 100 tiradas</button></div>
+    <div id="why"></div><div class="row" id="nx"></div></div>`;
+  let revealed=false;
+  function reveal(){
+    if(revealed)return;revealed=true;ctx.add(10);
+    $('#why').innerHTML=ctx.say('Alguien puede ganar, pero eso no significa que tú vayas a ganar. Y quien organiza la apuesta se arma el juego con ventaja: en este ejemplo, por cada tirada pierdes en promedio $2.500. Apostar depende del azar. Invertir busca generar ganancias con activos, aunque también tiene riesgos.');
+    const b=el('<button class="btn" type="button">Seguir</button>');b.addEventListener('click',next);$('#nx').appendChild(b)}
+  $('#bet').addEventListener('click',()=>{
+    if(bal<10000){$('#fb').className='fb bad';$('#fb').textContent='Te quedaste sin plata para apostar.';return}
+    const k=Math.floor(Math.random()*8);spins++;
+    document.querySelectorAll('#wheel i').forEach((x,j)=>x.classList.toggle('on',j===k));
+    if(k===0){bal+=50000;wins++;$('#fb').className='fb ok';$('#fb').textContent='Cayó en verde: ganaste $50.000.'}
+    else{bal-=10000;$('#fb').className='fb bad';$('#fb').textContent='Perdiste $10.000.'}
+    $('#bal').textContent=clp(bal);$('#sp').textContent=spins;
+    if(spins>=5||bal<10000)reveal();
+  });
+  $('#sim').addEventListener('click',()=>{
+    let net=0;for(let i=0;i<100;i++)net+=Math.random()<1/8?50000:-10000;
+    $('#fb').className='fb '+(net>=0?'ok':'bad');
+    $('#fb').textContent=`En 100 tiradas el resultado fue ${net>=0?'+':'−'}${clp(Math.abs(net)).replace('$','$')}. Lo esperado: −$250.000.`;
+    reveal();
+  });
+  function next(){quiz(ctx,h,[{q:'¿Apostar es lo mismo que invertir?',
+    o:[['Sí, las dos son iguales',false],['No: la apuesta depende del azar y puedes perder todo lo apostado',true],['Solo si apuestas poco',false]],
+    why:c=>`Invertir tiene riesgos, pero busca generar ganancias con activos. Apostar es arriesgar plata por un resultado incierto. Y además es solo para mayores de edad. Mejor ahorrar para lo que quieres. ¡No pongas tus ahorros en juego!`}],()=>ctx.finish())}
+}
+};
+
+/* ============ Estrellas con paralaje al deslizar ============ */
+(function(){
+  const c=$('#stars'),g=c.getContext('2d');const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W,H,stars=[],dpr=Math.min(devicePixelRatio||1,2),sy=0,t=0;
+  function size(){W=innerWidth;H=innerHeight;c.width=W*dpr;c.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0);
+    const cols=['#ffffff','#bfe8ff','#d9c8ff','#ffe9b0'];
+    stars=Array.from({length:Math.round(W*H/5200)},()=>({x:Math.random()*W,y:Math.random()*H,z:Math.random()*.9+.1,tw:Math.random()*6.28,col:cols[Math.random()*4|0]}))}
+  function draw(){
+    t+=.016;const target=rm?0:scrollY;const v=target-sy;sy+=v*.1;
+    g.clearRect(0,0,W,H);
+    for(const s of stars){
+      const y=(((s.y-sy*s.z*.55)%H)+H)%H,r=s.z*1.6+.25,a=.4+.6*(.5+.5*Math.sin(t*1.3+s.tw));
+      g.globalAlpha=a*(.4+s.z*.6);g.fillStyle=g.strokeStyle=s.col;
+      const len=Math.min(Math.abs(v)*s.z*.2,11);
+      if(len>2){g.lineWidth=r;g.lineCap='round';g.beginPath();g.moveTo(s.x,y);g.lineTo(s.x,y+(v>0?len:-len));g.stroke()}
+      else{g.beginPath();g.arc(s.x,y,r,0,6.283);g.fill()}
+    }
+    g.globalAlpha=1;requestAnimationFrame(draw);
+  }
+  size();addEventListener('resize',size);draw();
+})();
+
+/* ============ Video del hero: se difumina al bajar ============ */
+(function(){
+  const v=$('#herobg');let tick=false;
+  function upd(){tick=false;const p=Math.min(1,Math.max(0,scrollY/(innerHeight*.75)));
+    v.style.opacity=(1-p).toFixed(3);v.style.filter=p>0.01?'blur('+(p*16).toFixed(1)+'px)':'none';v.style.visibility=p>=1?'hidden':'visible';
+    Music.progress(Math.min(1,scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)))}
+  addEventListener('scroll',()=>{if(!tick){tick=true;requestAnimationFrame(upd)}},{passive:true});
+  addEventListener('load',upd);setTimeout(upd,50);
+})();
+
+/* ============ Música ambiente (generada en el navegador) ============ */
+/* Para usar un tema propio con licencia: subir el mp3 junto a la página y poner su ruta aquí, por ejemplo 'musica.mp3' */
+const MUSIC_SRC=null;
+/* Música desactivada: queda un objeto vacío para que el resto del código no cambie */
+const Music={duck(){},progress(){},isOn(){return false},ui(){}};
+
+/* ============ Sonidos de los juegos (generados en el navegador, sin archivos) ============ */
+const SFX=(()=>{
+  let ctx=null;
+  function ac(){try{if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume();return ctx}catch(e){return null}}
+  function tone(f,t,d,type,vol,f2){const c=ac();if(!c)return;const o=c.createOscillator(),g=c.createGain(),t0=c.currentTime+t;
+    o.type=type||'sine';o.frequency.setValueAtTime(f,t0);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+d);
+    g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol||.18,t0+.012);g.gain.exponentialRampToValueAtTime(.0001,t0+d);
+    o.connect(g);g.connect(c.destination);o.start(t0);o.stop(t0+d+.05)}
+  return {
+    ok(){tone(784,0,.14,'triangle',.2);tone(1175,.09,.22,'triangle',.2)},
+    bad(){tone(220,0,.22,'sawtooth',.09,150);tone(185,.12,.28,'sawtooth',.08,120)},
+    coin(){tone(988,0,.08,'square',.08);tone(1319,.07,.25,'square',.08)},
+    win(){[523,659,784,1047].forEach((f,i)=>tone(f,i*.11,.3,'triangle',.18));tone(1568,.5,.5,'sine',.12)}
+  };
+})();
+/* Suena solo cuando un juego marca acierto (fb ok) o error (fb bad) */
+new MutationObserver(ms=>{for(const m of ms){const t=m.target;if(!t.classList||!t.classList.contains('fb'))continue;
+  if(t.classList.contains('ok'))SFX.ok();else if(t.classList.contains('bad'))SFX.bad();break}})
+  .observe(document.getElementById('challenge')||document.body,{subtree:true,attributes:true,attributeFilter:['class']});
+
+render();
+
+/* ============ Pestañas: chicos / profes y apoderados ============ */
+{const tabs=document.querySelectorAll('.tabs a');let wasP=null;
+ function view(){const p=location.hash==='#profes';document.body.classList.toggle('v-profes',p);
+  tabs.forEach(a=>{if((a.dataset.v==='profes')===p)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  if(p||(wasP!==null&&wasP!==p))scrollTo(0,0);wasP=p}
+ addEventListener('hashchange',view);view()}
+
+/* ============ Cohete y escenas animadas (sin sonido) ============ */
+{const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting||e.target.classList.contains('on'))return;
+   e.target.classList.add('on');e.target.querySelectorAll('.bub2').forEach((b,i)=>setTimeout(()=>b.classList.add('show'),rm?0:900+i*1300))}),{threshold:.5});
+ document.querySelectorAll('[data-scene]').forEach(x=>io.observe(x));
+ const r=$('#rocket');
+ if(r&&!rm){
+   function fly(){
+     if(document.hidden||!$('#sheet').hidden){setTimeout(fly,4000);return}
+     const W=innerWidth,H=innerHeight,ltr=Math.random()<.5,y0=H*(.25+Math.random()*.5),y1=y0-H*(.15+Math.random()*.2),sz=r.offsetWidth||80;
+     const x0=ltr?-sz-20:W+20,x1=ltr?W+20:-sz-20,dur=6500+Math.random()*3000;
+     const f=ltr?'':' scaleX(-1)';
+     r.animate([
+       {transform:`translate(${x0}px,${y0}px)${f} rotate(0deg)`,opacity:0},
+       {opacity:.85,offset:.1},
+       {transform:`translate(${(x0+x1)/2}px,${(y0+y1)/2-40}px)${f} rotate(-6deg)`,opacity:.85,offset:.5},
+       {opacity:.85,offset:.9},
+       {transform:`translate(${x1}px,${y1}px)${f} rotate(4deg)`,opacity:0}
+     ],{duration:dur,easing:'ease-in-out'}).onfinish=()=>setTimeout(fly,9000+Math.random()*9000);
+   }
+   setTimeout(fly,3500);
+ }}
+</script>
+
+</body></html>
