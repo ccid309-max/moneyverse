@@ -287,10 +287,33 @@ input[type=range]{width:100%;accent-color:var(--cyan);height:28px}
 .reward .stamp{width:130px;font-size:1.15rem}
 .reward h3{font-size:2.2rem}
 .confetti{position:fixed;inset:0;pointer-events:none;z-index:200}
+
+/* Cohete que cruza por detrás del contenido */
+.rocket{position:fixed;left:0;top:0;width:clamp(56px,7vw,92px);height:auto;z-index:0;pointer-events:none;opacity:0;will-change:transform}
+/* Escenas de personajes conversando */
+.scene{display:flex;align-items:flex-end;justify-content:center;gap:clamp(8px,3vw,28px);padding:6px 0 0;min-height:150px;position:relative;z-index:1}
+.av{flex:none;width:clamp(64px,10vw,96px);aspect-ratio:1;border-radius:50%;background-repeat:no-repeat;background-size:230%;border:3px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.4);opacity:0;transform:translateY(30px) scale(.8);transition:opacity .6s,transform .6s cubic-bezier(.3,1.6,.5,1)}
+.scene.on .av{opacity:1;transform:none;animation:bob 2.6s ease-in-out .7s infinite}
+.scene.on .av.r{animation-delay:1.9s}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-8px) rotate(-3deg)}}
+.talk2{display:grid;gap:8px;max-width:min(420px,58vw);padding-bottom:8px}
+.bub2{padding:9px 14px;border-radius:16px;font-weight:700;font-size:.95rem;line-height:1.35;opacity:0;transform:translateY(10px);transition:opacity .4s,transform .4s;color:#05061a;background:#f3f3ff;justify-self:start;border-bottom-left-radius:4px}
+.bub2.r{justify-self:end;background:var(--cyan);border-bottom-left-radius:16px;border-bottom-right-radius:4px}
+.bub2.show{opacity:1;transform:none}
+.bub2 small{display:block;font-size:.72rem;font-weight:800;opacity:.6}
+.dog{position:relative;width:clamp(90px,13vw,130px);aspect-ratio:2/3;border-radius:14px;background-size:cover;background-position:center;opacity:0;transform:translateX(-60px) rotate(-8deg);transition:opacity .6s,transform .8s cubic-bezier(.3,1.5,.5,1);box-shadow:0 10px 26px rgba(0,0,0,.4)}
+.scene.on .dog{opacity:1;transform:none;animation:hop 1.4s ease-in-out 1s infinite}
+@keyframes hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-14px) rotate(2deg)}60%{transform:translateY(-14px) rotate(-2deg)}}
+.dogw{position:relative;flex:none;padding-bottom:26px}
+.ball{position:absolute;bottom:0;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#f4ff9a,#c8e600 60%,#8aa100);left:calc(50% - 11px);opacity:0}
+.scene.on .ball{opacity:1;animation:roll 3.2s ease-in-out 1s infinite}
+@keyframes roll{0%,100%{transform:translateX(-50px) rotate(0)}50%{transform:translateX(50px) rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.rocket{display:none}.av,.dog,.bub2{opacity:1!important;transform:none!important}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 
 <canvas class="stars" id="stars" aria-hidden="true"></canvas>
+<img class="rocket" id="rocket" src="cohete.png" alt="" aria-hidden="true">
 <video class="hero-bg" id="herobg" src="intro.mp4" poster="intro-poster.jpg" autoplay muted loop playsinline aria-hidden="true"></video>
 
 <header class="hud">
@@ -335,6 +358,12 @@ input[type=range]{width:100%;accent-color:var(--cyan);height:28px}
     </div>
   </section>
 
+  <div class="scene" data-scene aria-hidden="true">
+    <div class="av " style="background-image:url(pc-benja-neon.webp);background-position:52% 18%" aria-hidden="true"></div>
+    <div class="talk2"><div class="bub2"><small>Benja</small>Bruto, ¿me prestas para el sobre épico?</div><div class="bub2 r"><small>Bruto</small>Primero dime: ¿lo necesitas o solo lo quieres?</div><div class="bub2"><small>Benja</small>Mmm… ¿las dos?</div></div>
+    <div class="av r" style="background-image:url(pc-bruto-cartas.webp);background-position:42% 16%" aria-hidden="true"></div>
+  </div>
+
   <section class="block" id="dupla">
     <div class="sec-head">
       <span class="eyebrow">Paso 1</span>
@@ -357,6 +386,12 @@ input[type=range]{width:100%;accent-color:var(--cyan);height:28px}
     </div>
   </section>
 
+  <div class="scene" data-scene aria-hidden="true">
+    <div class="av " style="background-image:url(pc-sofi-neon.webp);background-position:38% 20%" aria-hidden="true"></div>
+    <div class="talk2"><div class="bub2"><small>Sofi</small>¡Mamá! Salieron las photocards edición limitada.</div><div class="bub2 r"><small>Marta</small>¿Y si primero vemos cuánto tienes ahorrado?</div><div class="bub2"><small>Sofi</small>Ya, ya… ¡vamos a los planetas!</div></div>
+    <div class="av r" style="background-image:url(pc-marta-retrato.webp);background-position:46% 22%" aria-hidden="true"></div>
+  </div>
+
   <section class="block" id="mapa">
     <div class="sec-head">
       <span class="eyebrow">Paso 2</span>
@@ -366,6 +401,11 @@ input[type=range]{width:100%;accent-color:var(--cyan);height:28px}
     </div>
     <div class="route" id="route"></div>
   </section>
+
+  <div class="scene" data-scene aria-hidden="true">
+    <div class="dogw"><div class="dog" style="background-image:url(pc-cholito-pelota.webp)"></div><span class="ball"></span></div>
+    <div class="talk2"><div class="bub2 r"><small>Cholito</small>¡Guau! Junta monedas y canjea mis photocards.</div></div>
+  </div>
 
   <section class="block" id="pasaporte">
     <div class="sec-head">
@@ -1026,6 +1066,29 @@ render();
   tabs.forEach(a=>{if((a.dataset.v==='profes')===p)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   if(p||(wasP!==null&&wasP!==p))scrollTo(0,0);wasP=p}
  addEventListener('hashchange',view);view()}
+
+/* ============ Cohete y escenas animadas (sin sonido) ============ */
+{const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting||e.target.classList.contains('on'))return;
+   e.target.classList.add('on');e.target.querySelectorAll('.bub2').forEach((b,i)=>setTimeout(()=>b.classList.add('show'),rm?0:900+i*1300))}),{threshold:.5});
+ document.querySelectorAll('[data-scene]').forEach(x=>io.observe(x));
+ const r=$('#rocket');
+ if(r&&!rm){
+   function fly(){
+     if(document.hidden||!$('#sheet').hidden){setTimeout(fly,4000);return}
+     const W=innerWidth,H=innerHeight,ltr=Math.random()<.5,y0=H*(.25+Math.random()*.5),y1=y0-H*(.15+Math.random()*.2),sz=r.offsetWidth||80;
+     const x0=ltr?-sz-20:W+20,x1=ltr?W+20:-sz-20,dur=6500+Math.random()*3000;
+     const f=ltr?'':' scaleX(-1)';
+     r.animate([
+       {transform:`translate(${x0}px,${y0}px)${f} rotate(0deg)`,opacity:0},
+       {opacity:.85,offset:.1},
+       {transform:`translate(${(x0+x1)/2}px,${(y0+y1)/2-40}px)${f} rotate(-6deg)`,opacity:.85,offset:.5},
+       {opacity:.85,offset:.9},
+       {transform:`translate(${x1}px,${y1}px)${f} rotate(4deg)`,opacity:0}
+     ],{duration:dur,easing:'ease-in-out'}).onfinish=()=>setTimeout(fly,9000+Math.random()*9000);
+   }
+   setTimeout(fly,3500);
+ }}
 </script>
 
 </body></html>
